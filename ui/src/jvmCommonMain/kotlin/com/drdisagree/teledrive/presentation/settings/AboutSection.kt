@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Autorenew
-import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Update
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
@@ -30,15 +29,11 @@ import com.drdisagree.teledrive.resources.about_auto_check_summary
 import com.drdisagree.teledrive.resources.about_check_updates
 import com.drdisagree.teledrive.resources.about_check_updates_summary
 import com.drdisagree.teledrive.resources.about_checking
-import com.drdisagree.teledrive.resources.about_section_project
 import com.drdisagree.teledrive.resources.about_section_updates
-import com.drdisagree.teledrive.resources.about_source_code
-import com.drdisagree.teledrive.resources.about_source_code_summary
 import com.drdisagree.teledrive.resources.about_tagline
 import com.drdisagree.teledrive.resources.about_update_ready
 import com.drdisagree.teledrive.resources.about_version
 import com.drdisagree.teledrive.resources.app_name
-import com.drdisagree.teledrive.core.update.AppLinks
 import com.drdisagree.teledrive.presentation.platform.LocalAppIcon
 import com.drdisagree.teledrive.presentation.platform.LocalAppVersion
 import com.drdisagree.teledrive.presentation.platform.LocalUrlOpener
@@ -116,18 +111,6 @@ fun AboutSection(state: SettingsUiState, viewModel: SettingsViewModel) {
                 onChange = { value ->
                     viewModel.update { it.copy(updateCheckEnabled = value) }
                 }
-            )
-        }
-    }
-
-    SettingsSectionTitle(stringResource(Res.string.about_section_project))
-    SettingsGroup {
-        add {
-            SettingsClickRow(
-                title = stringResource(Res.string.about_source_code),
-                icon = Icons.Filled.Code,
-                subtitle = stringResource(Res.string.about_source_code_summary),
-                onClick = { urlOpener.open(AppLinks.REPOSITORY) }
             )
         }
     }

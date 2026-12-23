@@ -79,7 +79,7 @@ class UpdateChecker(
         const val TAG = "UpdateChecker"
         const val RELEASES_URL =
             "https://api.github.com/repos/Tiiezhu/GramCloud/releases/latest"
-        const val USER_AGENT = "TeleDrive"
+        const val USER_AGENT = "GramCloud"
         const val TIMEOUT_MS = 15_000
     }
 }
