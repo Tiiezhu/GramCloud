@@ -1,6 +1,6 @@
 <resources>
     <!-- App-wide -->
-    <string name="app_name">TeleDrive</string>
+    <string name="app_name">TieDrive</string>
     <string name="app_backed_up">백업됨</string>
     <string name="app_drive_recreated">Telegram에서 드라이브가 삭제되어 빈 드라이브를 새로 만들었습니다</string>
     <string name="app_no_results">결과 없음</string>

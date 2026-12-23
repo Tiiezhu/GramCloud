@@ -1,6 +1,6 @@
 <resources>
     <!-- App-wide -->
-    <string name="app_name">TeleDrive</string>
+    <string name="app_name">TieDrive</string>
     <string name="app_backed_up">Kopia zapasowa utworzona</string>
     <string name="app_drive_recreated">Twój dysk został usunięty w Telegramie, więc utworzono nowy, pusty</string>
     <string name="app_no_results">Brak wyników</string>

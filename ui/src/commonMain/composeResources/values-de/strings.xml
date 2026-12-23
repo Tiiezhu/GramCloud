@@ -1,6 +1,6 @@
 <resources>
     <!-- App-wide -->
-    <string name="app_name">TeleDrive</string>
+    <string name="app_name">TieDrive</string>
     <string name="app_backed_up">Gesichert</string>
     <string name="app_drive_recreated">Ihr Laufwerk wurde in Telegram gelöscht, daher wurde ein neues, leeres Laufwerk erstellt</string>
     <string name="app_no_results">Keine Ergebnisse</string>

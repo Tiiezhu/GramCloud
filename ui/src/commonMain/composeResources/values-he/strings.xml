@@ -1,6 +1,6 @@
 <resources>
     <!-- App-wide -->
-    <string name="app_name">TeleDrive</string>
+    <string name="app_name">TieDrive</string>
     <string name="app_backed_up">מגובה</string>
     <string name="app_drive_recreated">הכונן שלך נמחק ב־Telegram, אז נוצר כונן ריק חדש</string>
     <string name="app_no_results">אין תוצאות</string>

@@ -1,6 +1,6 @@
 <resources>
     <!-- App-wide -->
-    <string name="app_name">TeleDrive</string>
+    <string name="app_name">TieDrive</string>
     <string name="app_backed_up">Đã sao lưu</string>
     <string name="app_drive_recreated">Ổ đĩa của bạn đã bị xóa trong Telegram, nên một ổ đĩa trống mới đã được tạo</string>
     <string name="app_no_results">Không có kết quả</string>

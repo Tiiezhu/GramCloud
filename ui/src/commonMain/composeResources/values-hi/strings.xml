@@ -1,6 +1,6 @@
 <resources>
     <!-- App-wide -->
-    <string name="app_name">TeleDrive</string>
+    <string name="app_name">TieDrive</string>
     <string name="app_backed_up">बैकअप हो गया</string>
     <string name="app_drive_recreated">आपकी ड्राइव Telegram में डिलीट कर दी गई थी, इसलिए एक नई खाली ड्राइव बनाई गई</string>
     <string name="app_no_results">कोई नतीजा नहीं</string>
