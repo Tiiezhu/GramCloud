@@ -94,6 +94,14 @@
         <item quantity="one">%1$d more not shown</item>
         <item quantity="other">%1$d more not shown</item>
     </plurals>
+    <plurals name="cleanup_group_count">
+        <item quantity="one">%1$d group</item>
+        <item quantity="other">%1$d groups</item>
+    </plurals>
+    <plurals name="cleanup_copy_count">
+        <item quantity="one">%1$d copy</item>
+        <item quantity="other">%1$d copies</item>
+    </plurals>
 
     <!-- Bottom navigation -->
     <string name="nav_files">Files</string>
@@ -1064,6 +1072,55 @@
     <string name="error_transfer_incomplete">Transfer did not finish</string>
     <string name="error_unknown">Something went wrong</string>
     <string name="error_image_unreadable">Couldn't read that image</string>
+
+    <!-- Cleanup -->
+    <string name="home_cleanup_title">Can be cleaned</string>
+    <string name="home_cleanup_subtitle">Cache, thumbnails, local copies, and trash</string>
+    <string name="home_cleanup_clean_title">All clean</string>
+    <string name="home_cleanup_clean_subtitle">0 B ready to free</string>
+    <string name="home_cleanup_review">Review files</string>
+    <string name="settings_storage_cleaner">Storage cleaner</string>
+    <string name="settings_storage_cleaner_summary">Review cache, local copies, large files, and duplicates</string>
+    <string name="settings_auto_clean_cache">Auto-clean cache</string>
+    <string name="settings_auto_clean_cache_summary">Clears cache and thumbnails when you open the app, once a week</string>
+    <string name="cleanup_title">Storage cleaner</string>
+    <string name="cleanup_summary_subtitle">Cache, thumbnails, local copies, and trash</string>
+    <string name="cleanup_summary_excludes_note">Large files and cloud duplicates are excluded because they are your files.</string>
+    <string name="cleanup_section_safe">Safe cleanup</string>
+    <string name="cleanup_section_schedule">Automatic schedule</string>
+    <string name="cleanup_section_review">Manual review</string>
+    <string name="cleanup_app_cache_title">App cache</string>
+    <string name="cleanup_app_cache_subtitle">Previews, streams, temp files, and Telegram download cache</string>
+    <string name="cleanup_app_cache_confirm_title">Clear app cache?</string>
+    <string name="cleanup_app_cache_confirm_message">Cached previews, streams, temporary files, and Telegram download cache will be removed. Your Telegram session and cloud files stay intact.</string>
+    <string name="cleanup_thumbnails_title">Thumbnails</string>
+    <string name="cleanup_thumbnails_subtitle">Gallery previews regenerated as you browse</string>
+    <string name="cleanup_local_copies_title">Local copies</string>
+    <string name="cleanup_local_copies_subtitle">%1$s already backed up to cloud</string>
+    <string name="cleanup_trash_open">Open trash</string>
+    <string name="cleanup_trash_empty_short">Empty</string>
+    <string name="cleanup_last_auto_clean">Last cleaned: %1$s</string>
+    <string name="cleanup_large_files_title">Large files (&gt;100 MB)</string>
+    <string name="cleanup_large_files_empty">No files larger than 100 MB</string>
+    <string name="cleanup_large_files_note">Never deleted automatically. Selected files are moved to trash.</string>
+    <string name="cleanup_duplicates_title">Duplicates</string>
+    <string name="cleanup_duplicates_empty">No duplicate files found</string>
+    <string name="cleanup_duplicates_note">Nothing is pre-selected. Choose the copies you want to move to trash.</string>
+    <string name="cleanup_duplicates_match_hash">Identical content</string>
+    <string name="cleanup_duplicates_match_meta">Same name and size</string>
+    <string name="cleanup_duplicates_all_selected_warning">All copies in this group are selected</string>
+    <string name="cleanup_copy_device_and_cloud">Device &amp; cloud</string>
+    <string name="cleanup_copy_cloud_only">Cloud only</string>
+    <string name="cleanup_copy_device_only">Device only</string>
+    <string name="cleanup_move_to_trash">Move to trash</string>
+    <string name="cleanup_moving_to_trash">Moving to trash...</string>
+    <string name="cleanup_confirm_trash_title">Move %1$s (%2$s) to trash?</string>
+    <string name="cleanup_confirm_trash_message">Selected files will be moved to trash, not permanently deleted. You can restore them from Trash.</string>
+    <string name="cleanup_selected_summary">%1$s selected (%2$s)</string>
+    <string name="cleanup_clear_selection">Clear</string>
+    <string name="cleanup_show_all">Show all (%1$d)</string>
+    <string name="cleanup_show_less">Show less</string>
+    <string name="cleanup_action_free_up">Free up</string>
 
     <!-- Settings choice labels -->
     <string-array name="backup_interval_labels">

@@ -90,6 +90,14 @@
         <item quantity="one">%1$d lagi disembunyikan</item>
         <item quantity="other">%1$d lagi disembunyikan</item>
     </plurals>
+    <plurals name="cleanup_group_count">
+        <item quantity="one">%1$d kelompok</item>
+        <item quantity="other">%1$d kelompok</item>
+    </plurals>
+    <plurals name="cleanup_copy_count">
+        <item quantity="one">%1$d salinan</item>
+        <item quantity="other">%1$d salinan</item>
+    </plurals>
 
     <!-- Bottom navigation -->
     <string name="nav_files">File</string>
@@ -1066,6 +1074,55 @@
     <string name="error_transfer_incomplete">Transfer tidak selesai dengan sempurna</string>
     <string name="error_unknown">Terjadi masalah tak terduga</string>
     <string name="error_image_unreadable">Tidak dapat membaca gambar itu</string>
+
+    <!-- Cleanup -->
+    <string name="home_cleanup_title">Bisa dibersihkan</string>
+    <string name="home_cleanup_subtitle">Cache, thumbnail, salinan lokal, dan sampah</string>
+    <string name="home_cleanup_clean_title">Sudah bersih</string>
+    <string name="home_cleanup_clean_subtitle">0 B bisa dibebaskan</string>
+    <string name="home_cleanup_review">Tinjau file</string>
+    <string name="settings_storage_cleaner">Pembersih penyimpanan</string>
+    <string name="settings_storage_cleaner_summary">Tinjau cache, salinan lokal, file besar, dan duplikat</string>
+    <string name="settings_auto_clean_cache">Bersihkan cache otomatis</string>
+    <string name="settings_auto_clean_cache_summary">Bersihkan cache dan thumbnail saat aplikasi dibuka, seminggu sekali</string>
+    <string name="cleanup_title">Pembersih penyimpanan</string>
+    <string name="cleanup_summary_subtitle">Cache, thumbnail, salinan lokal, dan sampah</string>
+    <string name="cleanup_summary_excludes_note">File besar dan duplikat cloud tidak dihitung karena itu file asli Anda.</string>
+    <string name="cleanup_section_safe">Pembersihan aman</string>
+    <string name="cleanup_section_schedule">Jadwal otomatis</string>
+    <string name="cleanup_section_review">Tinjau manual</string>
+    <string name="cleanup_app_cache_title">Cache aplikasi</string>
+    <string name="cleanup_app_cache_subtitle">Pratinjau, streaming, file sementara, dan cache unduhan Telegram</string>
+    <string name="cleanup_app_cache_confirm_title">Bersihkan cache aplikasi?</string>
+    <string name="cleanup_app_cache_confirm_message">Pratinjau, streaming, file sementara, dan cache unduhan Telegram akan dihapus. Sesi Telegram dan file cloud Anda tetap aman.</string>
+    <string name="cleanup_thumbnails_title">Thumbnail</string>
+    <string name="cleanup_thumbnails_subtitle">Pratinjau galeri yang dibuat ulang saat dibuka</string>
+    <string name="cleanup_local_copies_title">Salinan lokal</string>
+    <string name="cleanup_local_copies_subtitle">%1$s sudah aman di cloud</string>
+    <string name="cleanup_trash_open">Buka sampah</string>
+    <string name="cleanup_trash_empty_short">Kosongkan</string>
+    <string name="cleanup_last_auto_clean">Terakhir dibersihkan: %1$s</string>
+    <string name="cleanup_large_files_title">File besar (&gt;100 MB)</string>
+    <string name="cleanup_large_files_empty">Tidak ada file di atas 100 MB</string>
+    <string name="cleanup_large_files_note">Tidak pernah dihapus otomatis. File yang dipilih dipindahkan ke sampah.</string>
+    <string name="cleanup_duplicates_title">Duplikat</string>
+    <string name="cleanup_duplicates_empty">Tidak ada file duplikat ditemukan</string>
+    <string name="cleanup_duplicates_note">Tidak ada yang ditandai otomatis. Pilih salinan yang ingin dipindahkan ke sampah.</string>
+    <string name="cleanup_duplicates_match_hash">Konten identik</string>
+    <string name="cleanup_duplicates_match_meta">Nama dan ukuran sama</string>
+    <string name="cleanup_duplicates_all_selected_warning">Semua salinan dalam kelompok ini dipilih</string>
+    <string name="cleanup_copy_device_and_cloud">Perangkat &amp; cloud</string>
+    <string name="cleanup_copy_cloud_only">Hanya di cloud</string>
+    <string name="cleanup_copy_device_only">Hanya di perangkat</string>
+    <string name="cleanup_move_to_trash">Pindahkan ke sampah</string>
+    <string name="cleanup_moving_to_trash">Memindahkan ke sampah...</string>
+    <string name="cleanup_confirm_trash_title">Pindahkan %1$s (%2$s) ke sampah?</string>
+    <string name="cleanup_confirm_trash_message">File yang dipilih akan dipindahkan ke sampah, bukan dihapus permanen. Anda masih bisa memulihkannya dari Sampah.</string>
+    <string name="cleanup_selected_summary">%1$s dipilih (%2$s)</string>
+    <string name="cleanup_clear_selection">Batal</string>
+    <string name="cleanup_show_all">Tampilkan semua (%1$d)</string>
+    <string name="cleanup_show_less">Tampilkan lebih sedikit</string>
+    <string name="cleanup_action_free_up">Bebaskan</string>
 
     <!-- Settings choice labels -->
     <string-array name="backup_interval_labels">

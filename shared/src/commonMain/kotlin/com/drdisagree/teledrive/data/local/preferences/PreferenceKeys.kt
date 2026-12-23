@@ -28,6 +28,8 @@ object PreferenceKeys {
 
     val MAX_CACHE_SIZE_MB = intPreferencesKey("max_cache_size_mb")
     val TRASH_AUTO_CLEAR_DAYS = intPreferencesKey("trash_auto_clear_days")
+    val AUTO_CLEAN_CACHE_ENABLED = booleanPreferencesKey("auto_clean_cache_enabled")
+    val LAST_AUTO_CLEAN_AT = longPreferencesKey("last_auto_clean_at")
 
     val BLOCK_SCREEN_CAPTURE = booleanPreferencesKey("block_screen_capture")
     val APP_LOCK_ENABLED = booleanPreferencesKey("app_lock_enabled")

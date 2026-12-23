@@ -7,6 +7,9 @@ data class CacheStats(
     val tempBytes: Long,
     val tdlibBytes: Long
 ) {
+    val appCacheBytes: Long
+        get() = previewBytes + streamBytes + tempBytes + tdlibBytes
+
     val totalBytes: Long
-        get() = thumbnailBytes + previewBytes + streamBytes + tempBytes + tdlibBytes
+        get() = thumbnailBytes + appCacheBytes
 }

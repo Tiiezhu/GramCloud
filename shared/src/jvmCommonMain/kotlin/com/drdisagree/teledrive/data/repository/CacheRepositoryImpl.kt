@@ -70,8 +70,7 @@ class CacheRepositoryImpl(
         refreshStats()
     }
 
-    override suspend fun clearAll(): Unit = withContext(Dispatchers.IO) {
-        clearThumbnails()
+    override suspend fun clearAppCache(): Unit = withContext(Dispatchers.IO) {
         clearType(CacheEntryType.PREVIEW)
         clearType(CacheEntryType.STREAM)
         clearTemp()
@@ -79,6 +78,11 @@ class CacheRepositoryImpl(
             .onFailure { SafeLog.w(TAG, "Clearing Telegram's downloads failed", it) }
 
         refreshStats()
+    }
+
+    override suspend fun clearAll(): Unit = withContext(Dispatchers.IO) {
+        clearThumbnails()
+        clearAppCache()
     }
 
     override suspend fun enforceLimit(maxBytes: Long): Unit = withContext(Dispatchers.IO) {

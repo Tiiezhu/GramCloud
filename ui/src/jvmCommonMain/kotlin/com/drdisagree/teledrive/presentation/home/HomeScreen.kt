@@ -80,6 +80,7 @@ import com.drdisagree.teledrive.presentation.components.keyboardCollection
 import com.drdisagree.teledrive.presentation.components.keyboardCollectionItem
 import com.drdisagree.teledrive.presentation.components.rememberKeyboardCollection
 import com.drdisagree.teledrive.presentation.home.components.BackupCard
+import com.drdisagree.teledrive.presentation.home.components.CleanupCard
 import com.drdisagree.teledrive.presentation.home.components.CollectionLinks
 import com.drdisagree.teledrive.presentation.home.components.PendingSyncCard
 import com.drdisagree.teledrive.presentation.home.components.QuickActions
@@ -122,6 +123,7 @@ fun HomeScreen(
     onOpenCollection: (CollectionType) -> Unit,
     onOpenAllFiles: () -> Unit,
     onOpenCategory: (FileCategory) -> Unit,
+    onOpenCleanup: () -> Unit,
     onOpenBackupSettings: () -> Unit,
     onOpenSecuritySettings: () -> Unit,
     viewModel: HomeViewModel = koinViewModel()
@@ -131,6 +133,7 @@ fun HomeScreen(
     var lastConnectionStatus by remember { mutableStateOf<ConnectionStatus?>(null) }
     val scanning by viewModel.scanning.collectAsStateWithLifecycle()
     val pendingSync by viewModel.pendingSync.collectAsStateWithLifecycle()
+    val cleanableBytes by viewModel.cleanableBytes.collectAsStateWithLifecycle()
 
     var shownSync by remember { mutableStateOf(pendingSync) }
     if (pendingSync.visible) shownSync = pendingSync
@@ -169,7 +172,10 @@ fun HomeScreen(
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) viewModel.refreshPermissions()
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.refreshPermissions()
+                viewModel.refreshCacheStats()
+            }
         }
 
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -356,6 +362,15 @@ fun HomeScreen(
                                 onOpenCategory = onOpenCategory
                             )
                         }
+                    }
+                }
+
+                item(key = "cleanup") {
+                    Column(Modifier.animateItem()) {
+                        CleanupCard(
+                            cleanableBytes = cleanableBytes,
+                            onReviewFiles = onOpenCleanup
+                        )
                     }
                 }
 

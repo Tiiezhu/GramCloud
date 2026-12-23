@@ -99,6 +99,10 @@ class SettingsRepositoryImpl(
             maxCacheSizeMb = this[PreferenceKeys.MAX_CACHE_SIZE_MB] ?: defaults.maxCacheSizeMb,
             trashAutoClearDays = this[PreferenceKeys.TRASH_AUTO_CLEAR_DAYS]
                 ?: defaults.trashAutoClearDays,
+            autoCleanCacheEnabled = this[PreferenceKeys.AUTO_CLEAN_CACHE_ENABLED]
+                ?: defaults.autoCleanCacheEnabled,
+            lastAutoCleanAt = this[PreferenceKeys.LAST_AUTO_CLEAN_AT]
+                ?: defaults.lastAutoCleanAt,
             blockScreenCapture = this[PreferenceKeys.BLOCK_SCREEN_CAPTURE]
                 ?: defaults.blockScreenCapture,
             appLockEnabled = this[PreferenceKeys.APP_LOCK_ENABLED] ?: defaults.appLockEnabled,
@@ -226,6 +230,8 @@ class SettingsRepositoryImpl(
         this[PreferenceKeys.BACKUP_MAX_FILE_SIZE_MB] = prefs.backupMaxFileSizeMb
         this[PreferenceKeys.MAX_CACHE_SIZE_MB] = prefs.maxCacheSizeMb
         this[PreferenceKeys.TRASH_AUTO_CLEAR_DAYS] = prefs.trashAutoClearDays
+        this[PreferenceKeys.AUTO_CLEAN_CACHE_ENABLED] = prefs.autoCleanCacheEnabled
+        this[PreferenceKeys.LAST_AUTO_CLEAN_AT] = prefs.lastAutoCleanAt
         this[PreferenceKeys.BLOCK_SCREEN_CAPTURE] = prefs.blockScreenCapture
         this[PreferenceKeys.APP_LOCK_ENABLED] = prefs.appLockEnabled
         this[PreferenceKeys.AUTO_LOCK_TIMEOUT_MINUTES] = prefs.autoLockTimeoutMinutes

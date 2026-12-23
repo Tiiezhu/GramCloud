@@ -1,16 +1,21 @@
 package com.drdisagree.teledrive.presentation.settings.sections
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AccountTree
 import androidx.compose.material.icons.filled.AutoDelete
 import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.ClearAll
+import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Downloading
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.HideImage
 import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.SdStorage
 import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,6 +39,8 @@ import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.common_clear
 import com.drdisagree.teledrive.resources.auto_download_limit_labels
 import com.drdisagree.teledrive.resources.common_free_space
+import com.drdisagree.teledrive.resources.settings_auto_clean_cache
+import com.drdisagree.teledrive.resources.settings_auto_clean_cache_summary
 import com.drdisagree.teledrive.resources.settings_auto_clear_trash
 import com.drdisagree.teledrive.resources.settings_auto_download
 import com.drdisagree.teledrive.resources.settings_auto_download_wifi_only
@@ -54,6 +61,8 @@ import com.drdisagree.teledrive.resources.settings_group_space
 import com.drdisagree.teledrive.resources.settings_keep_folder_structure
 import com.drdisagree.teledrive.resources.settings_keep_folder_structure_summary
 import com.drdisagree.teledrive.resources.settings_local_copies_files_already
+import com.drdisagree.teledrive.resources.settings_storage_cleaner
+import com.drdisagree.teledrive.resources.settings_storage_cleaner_summary
 import com.drdisagree.teledrive.resources.trash_clear_labels
 import org.jetbrains.compose.resources.stringResource
 
@@ -61,6 +70,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun StorageSection(
     state: SettingsUiState,
     viewModel: SettingsViewModel,
+    onOpenCleanup: () -> Unit,
     onClearCache: () -> Unit
 ) {
     val prefs = state.preferences
@@ -192,6 +202,22 @@ internal fun StorageSection(
     SettingsGroup(stringResource(Res.string.settings_group_space)) {
         add {
             SettingsClickRow(
+                icon = Icons.Filled.DeleteSweep,
+                title = stringResource(Res.string.settings_storage_cleaner),
+                subtitle = stringResource(Res.string.settings_storage_cleaner_summary),
+                trailing = {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                },
+                onClick = onOpenCleanup
+            )
+        }
+
+        add {
+            SettingsClickRow(
                 icon = Icons.Filled.CleaningServices,
                 title = stringResource(Res.string.common_free_space),
                 subtitle = if (reclaimable > 0) {
@@ -230,6 +256,18 @@ internal fun StorageSection(
                 title = stringResource(Res.string.settings_clear_thumbnails_action),
                 subtitle = Formatters.bytes(state.cacheStats.thumbnailBytes),
                 onClick = { confirmClearThumbnails = true }
+            )
+        }
+
+        add {
+            SettingsSwitchRow(
+                icon = Icons.Filled.Schedule,
+                title = stringResource(Res.string.settings_auto_clean_cache),
+                subtitle = stringResource(Res.string.settings_auto_clean_cache_summary),
+                checked = prefs.autoCleanCacheEnabled,
+                onChange = { value ->
+                    viewModel.update { it.copy(autoCleanCacheEnabled = value) }
+                }
             )
         }
 

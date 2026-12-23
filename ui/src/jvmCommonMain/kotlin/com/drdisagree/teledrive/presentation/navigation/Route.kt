@@ -57,6 +57,9 @@ sealed interface Route {
     data object Trash : Route
 
     @Serializable
+    data object Cleanup : Route
+
+    @Serializable
     data object Channels : Route
 
     @Serializable

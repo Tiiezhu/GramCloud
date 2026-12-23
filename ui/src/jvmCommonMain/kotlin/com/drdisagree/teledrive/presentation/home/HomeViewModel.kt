@@ -21,12 +21,15 @@ import com.drdisagree.teledrive.domain.model.TransferProgress
 import com.drdisagree.teledrive.domain.model.TransferSection
 import com.drdisagree.teledrive.domain.model.UserPreferences
 import com.drdisagree.teledrive.domain.repository.BackupRepository
+import com.drdisagree.teledrive.domain.repository.CacheRepository
 import com.drdisagree.teledrive.domain.repository.ChannelRepository
 import com.drdisagree.teledrive.domain.repository.FileRepository
 import com.drdisagree.teledrive.domain.repository.SettingsRepository
 import com.drdisagree.teledrive.domain.repository.SyncRepository
 import com.drdisagree.teledrive.domain.repository.TelegramAuthRepository
 import com.drdisagree.teledrive.domain.repository.TransferRepository
+import com.drdisagree.teledrive.domain.repository.TrashRepository
+import com.drdisagree.teledrive.presentation.cleanup.observeTrashSummary
 import com.drdisagree.teledrive.presentation.common.UiText
 import com.drdisagree.teledrive.presentation.common.toUiText
 import com.drdisagree.teledrive.resources.Res
@@ -73,8 +76,17 @@ class HomeViewModel(
     private val channelRepository: ChannelRepository,
     private val powerMonitor: PowerMonitor,
     private val folderDao: FolderDao,
-    private val publishScheduler: PublishScheduler
+    private val publishScheduler: PublishScheduler,
+    private val cacheRepository: CacheRepository,
+    private val trashRepository: TrashRepository
 ) : ViewModel() {
+
+    init {
+        viewModelScope.launch {
+            cacheRepository.refreshStats()
+            runWeeklyAutoCleanIfDue()
+        }
+    }
 
     private val missingPermissions = MutableStateFlow(permissionChecker.missingCritical())
     private val _scanning = MutableStateFlow(false)
@@ -94,6 +106,33 @@ class HomeViewModel(
         .map { it.size }
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 1)
+
+    val cleanableBytes: StateFlow<Long> = combine(
+        cacheRepository.observeStats(),
+        fileRepository.observeReclaimableBytes(),
+        trashRepository.observeTrashSummary()
+    ) { cacheStats, reclaimableBytes, trashSummary ->
+        cacheStats.totalBytes + reclaimableBytes + trashSummary.totalBytes
+    }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0L)
+
+    fun refreshCacheStats() {
+        viewModelScope.launch { cacheRepository.refreshStats() }
+    }
+
+    private suspend fun runWeeklyAutoCleanIfDue() {
+        if (!autoCleanChecked.compareAndSet(false, true)) return
+
+        val prefs = settingsRepository.preferences.first()
+        if (!prefs.autoCleanCacheEnabled) return
+
+        val now = System.currentTimeMillis()
+        if (prefs.lastAutoCleanAt > 0L && now - prefs.lastAutoCleanAt < WEEKLY_AUTO_CLEAN_MS) return
+
+        cacheRepository.clearAll()
+        settingsRepository.update { it.copy(lastAutoCleanAt = now) }
+    }
 
     fun cycleDrive(direction: Int) {
         viewModelScope.launch {
@@ -343,6 +382,8 @@ class HomeViewModel(
 
     private companion object {
         const val COUNTS_DEBOUNCE_MS = 300L
+        const val WEEKLY_AUTO_CLEAN_MS = 7L * 24 * 60 * 60 * 1000
         val firstConnectClaimed = AtomicBoolean(false)
+        val autoCleanChecked = AtomicBoolean(false)
     }
 }

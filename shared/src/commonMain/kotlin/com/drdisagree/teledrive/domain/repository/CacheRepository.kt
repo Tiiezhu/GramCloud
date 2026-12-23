@@ -14,6 +14,8 @@ interface CacheRepository {
 
     suspend fun clearTemp()
 
+    suspend fun clearAppCache()
+
     suspend fun clearAll()
 
     suspend fun enforceLimit(maxBytes: Long)

@@ -71,6 +71,7 @@ fun SettingsSectionScreen(
     section: SettingsSectionType,
     onOpenChannels: () -> Unit,
     onBack: () -> Unit,
+    onOpenCleanup: () -> Unit,
     onOpenExclusions: () -> Unit,
     onOpenProxy: () -> Unit,
     onLoggedOut: () -> Unit,
@@ -164,6 +165,7 @@ fun SettingsSectionScreen(
                     SettingsSectionType.STORAGE -> StorageSection(
                         state = state,
                         viewModel = viewModel,
+                        onOpenCleanup = onOpenCleanup,
                         onClearCache = { confirmClearCache = true }
                     )
 

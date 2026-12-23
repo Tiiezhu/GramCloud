@@ -16,6 +16,7 @@ import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.album_not_in_folder
 import com.drdisagree.teledrive.resources.collection_favorites_title
 import com.drdisagree.teledrive.presentation.channels.ChannelsScreen
+import com.drdisagree.teledrive.presentation.cleanup.CleanupScreen
 import com.drdisagree.teledrive.presentation.collection.CollectionScreen
 import com.drdisagree.teledrive.presentation.files.FilesScreen
 import com.drdisagree.teledrive.presentation.gallery.GalleryScreen
@@ -116,6 +117,7 @@ fun AppNavHost(
                         )
                     },
                     onOpenCategory = { navController.navigateOnce(Route.Search(it.name)) },
+                    onOpenCleanup = { navController.navigateOnce(Route.Cleanup) },
                     onOpenBackupSettings = {
                         navController.navigateOnce(
                             Route.SettingsSection(SettingsSectionType.BACKUP.name)
@@ -259,6 +261,13 @@ fun AppNavHost(
             TrashScreen(onBack = { navController.popBackStackOnce() })
         }
 
+        composable<Route.Cleanup> {
+            CleanupScreen(
+                onBack = { navController.popBackStackOnce() },
+                onOpenTrash = { navController.navigateOnce(Route.Trash) }
+            )
+        }
+
         composable<Route.Settings> {
             UnderBottomBar {
                 SettingsScreen(
@@ -280,6 +289,7 @@ fun AppNavHost(
                 section = section,
                 onOpenChannels = { navController.navigateOnce(Route.Channels) },
                 onBack = { navController.popBackStackOnce() },
+                onOpenCleanup = { navController.navigateOnce(Route.Cleanup) },
                 onOpenExclusions = { navController.navigateOnce(Route.Exclusions) },
                 onOpenProxy = { navController.navigateOnce(Route.Proxy) },
                 onLoggedOut = {

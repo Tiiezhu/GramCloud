@@ -19,6 +19,8 @@ data class UserPreferences(
 
     val maxCacheSizeMb: Int = 1024,
     val trashAutoClearDays: Int = 30,
+    val autoCleanCacheEnabled: Boolean = false,
+    val lastAutoCleanAt: Long = 0L,
 
     val appLockEnabled: Boolean = false,
     val blockScreenCapture: Boolean = false,

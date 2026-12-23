@@ -2,6 +2,7 @@ package com.drdisagree.teledrive.presentation.di
 
 import com.drdisagree.teledrive.presentation.AppViewModel
 import com.drdisagree.teledrive.presentation.channels.ChannelsViewModel
+import com.drdisagree.teledrive.presentation.cleanup.CleanupViewModel
 import com.drdisagree.teledrive.presentation.collection.CollectionViewModel
 import com.drdisagree.teledrive.presentation.files.FileClipboard
 import com.drdisagree.teledrive.presentation.files.FilesViewModel
@@ -30,6 +31,7 @@ val sharedUiModule = module {
     viewModelOf(::AppViewModel)
     viewModelOf(::PreviewViewModel)
     viewModelOf(::ChannelsViewModel)
+    viewModelOf(::CleanupViewModel)
     viewModelOf(::CollectionViewModel)
     viewModelOf(::FilesViewModel)
     viewModelOf(::GalleryViewModel)
