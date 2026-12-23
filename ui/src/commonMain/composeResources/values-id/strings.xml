@@ -95,7 +95,7 @@
     <string name="nav_files">File</string>
     <string name="nav_gallery">Galeri</string>
     <string name="nav_home">Beranda</string>
-    <string name="nav_settings">Pengaturan</string>
+    <string name="nav_settings">Setelan</string>
 
     <!-- Shared labels and dialogs -->
     <string name="common_loading">Memuat</string>
@@ -320,6 +320,7 @@
     <string name="home_scan_now">Pindai sekarang</string>
     <string name="home_scanning">Memindai…</string>
     <string name="home_sync_now">Sinkronkan sekarang</string>
+    <string name="home_section_categories">Kategori</string>
     <string name="home_section_favorites">Favorit</string>
     <string name="home_see_all">Lihat semua</string>
     <string name="home_section_recent">Terbaru</string>
@@ -333,6 +334,7 @@
     <string name="home_status_offline">Offline</string>
     <string name="home_status_rebuilding">Membangun ulang indeks…</string>
     <string name="home_status_syncing">Menyinkronkan…</string>
+    <string name="home_storage_empty_title">Belum ada file</string>
     <string name="home_storage_total_label">Tersimpan di drive Telegram kamu</string>
     <string name="home_switched_drive">Beralih ke %1$s</string>
     <string name="home_transfer_history">Riwayat transfer</string>

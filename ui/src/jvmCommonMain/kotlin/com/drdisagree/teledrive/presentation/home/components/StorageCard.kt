@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -29,13 +28,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.drdisagree.teledrive.domain.model.FileCategory
 import com.drdisagree.teledrive.domain.model.StorageSlice
 import com.drdisagree.teledrive.presentation.common.Formatters
 import com.drdisagree.teledrive.presentation.components.chartColor
 import com.drdisagree.teledrive.presentation.components.label
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.file_count
+import com.drdisagree.teledrive.resources.home_storage_empty_title
 import com.drdisagree.teledrive.resources.home_storage_total_label
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -44,7 +43,6 @@ import org.jetbrains.compose.resources.stringResource
 internal fun StorageCard(
     slices: List<StorageSlice>,
     onOpenAllFiles: () -> Unit,
-    onOpenCategory: (FileCategory) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val activeSlices = remember(slices) {
@@ -52,7 +50,7 @@ internal fun StorageCard(
     }
     val totalBytes = remember(activeSlices) { activeSlices.sumOf { it.totalBytes } }
     val totalFiles = remember(activeSlices) { activeSlices.sumOf { it.fileCount } }
-    if (totalBytes <= 0L || activeSlices.isEmpty()) return
+    val hasData = totalBytes > 0L && activeSlices.isNotEmpty()
 
     val totalLabel = Formatters.bytes(totalBytes)
     val fileCountLabel = pluralStringResource(Res.plurals.file_count, totalFiles, totalFiles)
@@ -64,7 +62,7 @@ internal fun StorageCard(
         ),
         shape = MaterialTheme.shapes.extraLarge
     ) {
-        Column(modifier = Modifier.padding(bottom = 12.dp)) {
+        Column {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -86,20 +84,31 @@ internal fun StorageCard(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    Text(
-                        text = activeSlices.first().category.label(),
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = Formatters.bytes(activeSlices.first().totalBytes),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    if (hasData) {
+                        val largest = activeSlices.first()
+                        Text(
+                            text = largest.category.label(),
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = Formatters.bytes(largest.totalBytes),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    } else {
+                        Text(
+                            text = stringResource(Res.string.home_storage_empty_title),
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                     Text(
                         text = stringResource(Res.string.home_storage_total_label),
                         style = MaterialTheme.typography.bodySmall,
@@ -108,13 +117,17 @@ internal fun StorageCard(
                 }
             }
 
-            StorageBar(
-                slices = activeSlices,
-                totalBytes = totalBytes,
-                modifier = Modifier.padding(horizontal = CARD_PADDING)
-            )
-            Spacer(Modifier.height(12.dp))
-            StorageLegend(slices = activeSlices, onOpenCategory = onOpenCategory)
+            if (hasData) {
+                StorageBar(
+                    slices = activeSlices,
+                    totalBytes = totalBytes,
+                    modifier = Modifier.padding(
+                        start = CARD_PADDING,
+                        end = CARD_PADDING,
+                        bottom = CARD_PADDING
+                    )
+                )
+            }
         }
     }
 }
@@ -150,37 +163,39 @@ private fun StorageRing(
                 style = Stroke(width = strokePx)
             )
 
-            if (slices.size == 1) {
-                drawArc(
-                    color = sliceColors[0],
-                    startAngle = RING_START_DEGREES,
-                    sweepAngle = FULL_CIRCLE_DEGREES,
-                    useCenter = false,
-                    topLeft = topLeft,
-                    size = arcSize,
-                    style = segmentStroke
-                )
-            } else {
-                val available = (FULL_CIRCLE_DEGREES - RING_GAP_DEGREES * slices.size)
-                    .coerceAtLeast(0f)
-                val weights = slices.map {
-                    (it.totalBytes.toFloat() / totalBytes).coerceAtLeast(MIN_RING_SLICE)
-                }
-                val weightSum = weights.sum()
-                var startAngle = RING_START_DEGREES + RING_GAP_DEGREES / 2f
-
-                slices.indices.forEach { index ->
-                    val sweep = available * (weights[index] / weightSum)
+            if (slices.isNotEmpty() && totalBytes > 0L) {
+                if (slices.size == 1) {
                     drawArc(
-                        color = sliceColors[index],
-                        startAngle = startAngle,
-                        sweepAngle = sweep,
+                        color = sliceColors[0],
+                        startAngle = RING_START_DEGREES,
+                        sweepAngle = FULL_CIRCLE_DEGREES,
                         useCenter = false,
                         topLeft = topLeft,
                         size = arcSize,
                         style = segmentStroke
                     )
-                    startAngle += sweep + RING_GAP_DEGREES
+                } else {
+                    val available = (FULL_CIRCLE_DEGREES - RING_GAP_DEGREES * slices.size)
+                        .coerceAtLeast(0f)
+                    val weights = slices.map {
+                        (it.totalBytes.toFloat() / totalBytes).coerceAtLeast(MIN_RING_SLICE)
+                    }
+                    val weightSum = weights.sum()
+                    var startAngle = RING_START_DEGREES + RING_GAP_DEGREES / 2f
+
+                    slices.indices.forEach { index ->
+                        val sweep = available * (weights[index] / weightSum)
+                        drawArc(
+                            color = sliceColors[index],
+                            startAngle = startAngle,
+                            sweepAngle = sweep,
+                            useCenter = false,
+                            topLeft = topLeft,
+                            size = arcSize,
+                            style = segmentStroke
+                        )
+                        startAngle += sweep + RING_GAP_DEGREES
+                    }
                 }
             }
         }

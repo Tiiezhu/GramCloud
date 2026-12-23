@@ -324,6 +324,7 @@
     <string name="home_scan_now">Scan now</string>
     <string name="home_scanning">Scanning…</string>
     <string name="home_sync_now">Sync now</string>
+    <string name="home_section_categories">Categories</string>
     <string name="home_section_favorites">Favorites</string>
     <string name="home_see_all">See all</string>
     <string name="home_section_recent">Recent</string>
@@ -337,6 +338,7 @@
     <string name="home_status_offline">Offline</string>
     <string name="home_status_rebuilding">Rebuilding index…</string>
     <string name="home_status_syncing">Syncing…</string>
+    <string name="home_storage_empty_title">No files yet</string>
     <string name="home_storage_total_label">Stored in your Telegram drive</string>
     <string name="home_switched_drive">Switched to %1$s</string>
     <string name="home_transfer_history">Transfer history</string>

@@ -1,13 +1,6 @@
 package com.drdisagree.teledrive.presentation.scaffold
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.expandHorizontally
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -25,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.drdisagree.teledrive.presentation.navigation.TopLevelDestination
 import org.jetbrains.compose.resources.stringResource
@@ -57,30 +51,22 @@ internal fun NavigationPillItem(
 
         Icon(
             imageVector = if (selected) destination.selectedIcon else destination.icon,
-            contentDescription = if (selected) null else label,
+            contentDescription = null,
             tint = contentColor,
             modifier = Modifier.size(ICON_SIZE)
         )
 
-        AnimatedVisibility(
-            visible = selected,
-            enter = expandHorizontally(spring(stiffness = Spring.StiffnessMediumLow)) +
-                    fadeIn(spring(stiffness = Spring.StiffnessMediumLow)),
-            exit = shrinkHorizontally(spring(stiffness = Spring.StiffnessMediumLow)) + fadeOut()
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = contentColor,
-                    maxLines = 1
-                )
-            }
-        }
+        Spacer(Modifier.width(4.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = contentColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
 private val ITEM_HEIGHT = 48.dp
-private val ITEM_PADDING = 14.dp
+private val ITEM_PADDING = 10.dp
 private val ICON_SIZE = 22.dp

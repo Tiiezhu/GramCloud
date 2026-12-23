@@ -41,8 +41,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.drdisagree.teledrive.domain.model.BackupHold
@@ -124,20 +122,10 @@ internal fun BackupCard(
 
         val alert = transfersFailedOnly || (idle && state.failedCount > 0)
         val accent = if (alert) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
-        val surface = MaterialTheme.colorScheme.surfaceContainer
-        val tint = MaterialTheme.colorScheme.primary
 
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(
-                    Brush.linearGradient(
-                        listOf(
-                            tint.copy(alpha = 0.18f).compositeOver(surface),
-                            tint.copy(alpha = 0.05f).compositeOver(surface)
-                        )
-                    )
-                )
                 .then(
                     if (transfersRunning) {
                         Modifier.clickable(role = Role.Button, onClick = onOpenTransfers)
@@ -145,7 +133,7 @@ internal fun BackupCard(
                         Modifier
                     }
                 )
-                .padding(20.dp)
+                .padding(16.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
@@ -324,7 +312,7 @@ internal fun BackupCard(
                 exit = fadeOut() + shrinkVertically()
             ) {
                 Column {
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(12.dp))
                     val foldersSelected = state.backupFoldersSelected
                     val pending = state.localOnlyCount
 

@@ -26,8 +26,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.outlined.FolderOff
-import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -57,6 +57,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.drdisagree.teledrive.domain.model.FileCategory
 import com.drdisagree.teledrive.domain.model.FileSortField
 import com.drdisagree.teledrive.domain.model.SortDirection
+import com.drdisagree.teledrive.domain.model.StorageSlice
 import com.drdisagree.teledrive.presentation.collection.CollectionType
 import com.drdisagree.teledrive.presentation.common.CollectSnackbarMessages
 import com.drdisagree.teledrive.presentation.common.add
@@ -64,7 +65,6 @@ import com.drdisagree.teledrive.presentation.components.BottomBarSnackbarHost
 import com.drdisagree.teledrive.presentation.components.ConfirmDialog
 import com.drdisagree.teledrive.presentation.components.ConnectionDot
 import com.drdisagree.teledrive.presentation.components.DriveAvatarSwitcher
-import com.drdisagree.teledrive.presentation.components.EmptyState
 import com.drdisagree.teledrive.presentation.components.FileThumbnail
 import com.drdisagree.teledrive.presentation.components.FolderGlyph
 import com.drdisagree.teledrive.presentation.components.HorizontalScrollbar
@@ -85,15 +85,13 @@ import com.drdisagree.teledrive.presentation.home.components.PendingSyncCard
 import com.drdisagree.teledrive.presentation.home.components.QuickActions
 import com.drdisagree.teledrive.presentation.home.components.SectionHeader
 import com.drdisagree.teledrive.presentation.home.components.StorageCard
+import com.drdisagree.teledrive.presentation.home.components.StorageLegend
 import com.drdisagree.teledrive.presentation.navigation.LocalBottomBarInset
 import com.drdisagree.teledrive.presentation.platform.LocalPermissionRequester
 import com.drdisagree.teledrive.presentation.platform.LocalPlatformCapabilities
 import com.drdisagree.teledrive.presentation.preview.PreviewSequence
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.app_name
-import com.drdisagree.teledrive.resources.files_add_files
-import com.drdisagree.teledrive.resources.files_back_import_appear
-import com.drdisagree.teledrive.resources.files_nothing_here_yet
 import com.drdisagree.teledrive.resources.home_cancel_backup_action
 import com.drdisagree.teledrive.resources.home_cancel_backup_title
 import com.drdisagree.teledrive.resources.home_greeting_afternoon
@@ -103,6 +101,7 @@ import com.drdisagree.teledrive.resources.home_greeting_night
 import com.drdisagree.teledrive.resources.home_lock_app
 import com.drdisagree.teledrive.resources.home_open_drives
 import com.drdisagree.teledrive.resources.home_queued_uploads_discarded_files
+import com.drdisagree.teledrive.resources.home_section_categories
 import com.drdisagree.teledrive.resources.home_section_favorites
 import com.drdisagree.teledrive.resources.home_section_recent
 import com.drdisagree.teledrive.resources.home_section_storage
@@ -284,6 +283,12 @@ fun HomeScreen(
 
         Box {
             val homeListState = rememberLazyListState()
+            val categorySlices = remember(state.storage) {
+                HOME_CATEGORIES.map { category ->
+                    state.storage.firstOrNull { it.category == category }
+                        ?: StorageSlice(category, 0, 0L)
+                }
+            }
 
             LazyColumn(
                 state = homeListState,
@@ -310,20 +315,17 @@ fun HomeScreen(
                     }
                 }
 
-                if (state.storage.any { it.totalBytes > 0 }) {
-                    item(key = "storage") {
-                        Column(Modifier.animateItem()) {
-                            SectionHeader(stringResource(Res.string.home_section_storage))
-                            Spacer(Modifier.height(10.dp))
-                            StorageCard(
-                                slices = state.storage,
-                                onOpenAllFiles = onOpenAllFiles,
-                                onOpenCategory = onOpenCategory,
-                                modifier = Modifier.focusable(
-                                    enabled = LocalPlatformCapabilities.current.usesRemoteControl
-                                )
+                item(key = "storage") {
+                    Column(Modifier.animateItem()) {
+                        SectionHeader(stringResource(Res.string.home_section_storage))
+                        Spacer(Modifier.height(10.dp))
+                        StorageCard(
+                            slices = state.storage,
+                            onOpenAllFiles = onOpenAllFiles,
+                            modifier = Modifier.focusable(
+                                enabled = LocalPlatformCapabilities.current.usesRemoteControl
                             )
-                        }
+                        )
                     }
                 }
 
@@ -335,6 +337,25 @@ fun HomeScreen(
                             onPhotos = { onOpenCategory(FileCategory.IMAGE) },
                             onTrash = onOpenTrash
                         )
+                    }
+                }
+
+                item(key = "categories") {
+                    Column(Modifier.animateItem()) {
+                        SectionHeader(stringResource(Res.string.home_section_categories))
+                        Spacer(Modifier.height(10.dp))
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainer
+                            ),
+                            shape = MaterialTheme.shapes.extraLarge
+                        ) {
+                            StorageLegend(
+                                slices = categorySlices,
+                                onOpenCategory = onOpenCategory
+                            )
+                        }
                     }
                 }
 
@@ -467,20 +488,6 @@ fun HomeScreen(
                     }
                 }
 
-                if (state.totalFiles == 0 && !state.rebuilding && state.favoriteFolders.isEmpty()) {
-                    item(key = "empty") {
-                        Column(Modifier.animateItem()) {
-                            EmptyState(
-                                icon = Icons.Outlined.FolderOff,
-                                title = stringResource(Res.string.files_nothing_here_yet),
-                                description = stringResource(Res.string.files_back_import_appear),
-                                actionLabel = stringResource(Res.string.files_add_files),
-                                onAction = onOpenAllFiles
-                            )
-                        }
-                    }
-                }
-
                 item(key = "collections") {
                     Column(Modifier.animateItem()) {
                         CollectionLinks(
@@ -513,6 +520,13 @@ private fun greetingForHour(hour: Int): StringResource = when (hour) {
     in EVENING_START until NIGHT_START -> Res.string.home_greeting_evening
     else -> Res.string.home_greeting_night
 }
+
+private val HOME_CATEGORIES = listOf(
+    FileCategory.IMAGE,
+    FileCategory.VIDEO,
+    FileCategory.DOCUMENT,
+    FileCategory.AUDIO
+)
 
 private val AVATAR_SIZE = 36.dp
 

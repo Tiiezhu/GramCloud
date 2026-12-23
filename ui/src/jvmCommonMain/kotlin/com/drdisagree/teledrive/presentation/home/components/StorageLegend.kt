@@ -36,9 +36,10 @@ import org.jetbrains.compose.resources.pluralStringResource
 @Composable
 internal fun StorageLegend(
     slices: List<StorageSlice>,
-    onOpenCategory: (FileCategory) -> Unit
+    onOpenCategory: (FileCategory) -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = modifier.fillMaxWidth().padding(vertical = LIST_VERTICAL_PADDING)) {
         slices.forEach { slice ->
             val color = slice.category.chartColor()
             val count = pluralStringResource(Res.plurals.file_count, slice.fileCount, slice.fileCount)
@@ -103,6 +104,7 @@ internal fun StorageLegend(
     }
 }
 
+private val LIST_VERTICAL_PADDING = 8.dp
 private val ROW_MIN_HEIGHT = 56.dp
 private val ICON_TILE = 44.dp
 private val ICON_SIZE = 22.dp
