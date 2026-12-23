@@ -1,8 +1,8 @@
 [versions]
 #noinspection UnusedVersionCatalogEntry
-appVersion = "1.0.0"
+appVersion = "1.1.0"
 #noinspection UnusedVersionCatalogEntry
-appVersionCode = "100"
+appVersionCode = "101"
 
 activityCompose = "1.13.1"
 adaptive = "1.3.0"

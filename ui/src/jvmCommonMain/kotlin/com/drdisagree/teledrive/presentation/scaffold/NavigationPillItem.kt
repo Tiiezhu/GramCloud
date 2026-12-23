@@ -10,6 +10,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -46,9 +47,10 @@ internal fun NavigationPillItem(
 
     Row(
         modifier = modifier
+            .height(ITEM_HEIGHT)
             .clip(CircleShape)
             .selectable(selected = selected, role = Role.Tab, onClick = onClick)
-            .padding(horizontal = ITEM_PADDING, vertical = 10.dp),
+            .padding(horizontal = ITEM_PADDING),
         verticalAlignment = Alignment.CenterVertically
     ) {
         val label = stringResource(destination.labelRes)
@@ -79,5 +81,6 @@ internal fun NavigationPillItem(
     }
 }
 
+private val ITEM_HEIGHT = 48.dp
 private val ITEM_PADDING = 14.dp
 private val ICON_SIZE = 22.dp

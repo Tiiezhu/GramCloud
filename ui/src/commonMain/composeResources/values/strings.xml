@@ -309,10 +309,15 @@
     <string name="home_choose_folders">Choose folders</string>
     <string name="home_deleted_files_kept_removal">Deleted files kept before removal</string>
     <string name="home_failed_count">%1$d failed</string>
+    <string name="home_greeting_afternoon">Good afternoon</string>
+    <string name="home_greeting_evening">Good evening</string>
+    <string name="home_greeting_morning">Good morning</string>
+    <string name="home_greeting_night">Good night</string>
     <string name="home_lock_app">Lock app</string>
     <string name="home_not_backed_up_count">%1$d not backed up</string>
     <string name="home_nothing_new_to_back_up">Nothing new to back up</string>
     <string name="home_open_drives">Switch drive</string>
+    <string name="home_quick_folder">Folders</string>
     <string name="home_queued_uploads_discarded_files">Queued uploads are discarded. Files already uploaded stay in Telegram, and you can start the backup again later.</string>
     <string name="home_saving_changes">Saving changes to Telegram</string>
     <string name="home_saving_folder_changes">Folder changes waiting</string>
@@ -332,6 +337,7 @@
     <string name="home_status_offline">Offline</string>
     <string name="home_status_rebuilding">Rebuilding index…</string>
     <string name="home_status_syncing">Syncing…</string>
+    <string name="home_storage_total_label">Stored in your Telegram drive</string>
     <string name="home_switched_drive">Switched to %1$s</string>
     <string name="home_transfer_history">Transfer history</string>
     <string name="home_transfer_history_subtitle">Uploads and downloads</string>

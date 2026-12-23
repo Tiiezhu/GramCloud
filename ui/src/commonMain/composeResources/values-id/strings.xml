@@ -305,10 +305,15 @@
     <string name="home_choose_folders">Pilih folder</string>
     <string name="home_deleted_files_kept_removal">File terhapus tetap disimpan sebelum dihapus permanen</string>
     <string name="home_failed_count">%1$d gagal</string>
+    <string name="home_greeting_afternoon">Selamat siang</string>
+    <string name="home_greeting_evening">Selamat sore</string>
+    <string name="home_greeting_morning">Selamat pagi</string>
+    <string name="home_greeting_night">Selamat malam</string>
     <string name="home_lock_app">Kunci aplikasi</string>
     <string name="home_not_backed_up_count">%1$d belum dicadangkan</string>
     <string name="home_nothing_new_to_back_up">Tidak ada file baru untuk dicadangkan</string>
     <string name="home_open_drives">Ganti drive</string>
+    <string name="home_quick_folder">Folder</string>
     <string name="home_queued_uploads_discarded_files">Unggahan dalam antrean diabaikan. File yang sudah diunggah akan tetap ada di Telegram dan Anda dapat mencadangkannya kembali nanti.</string>
     <string name="home_saving_changes">Menyimpan perubahan di Telegram</string>
     <string name="home_saving_folder_changes">Perubahan folder tertunda</string>
@@ -328,6 +333,7 @@
     <string name="home_status_offline">Offline</string>
     <string name="home_status_rebuilding">Membangun ulang indeks…</string>
     <string name="home_status_syncing">Menyinkronkan…</string>
+    <string name="home_storage_total_label">Tersimpan di drive Telegram kamu</string>
     <string name="home_switched_drive">Beralih ke %1$s</string>
     <string name="home_transfer_history">Riwayat transfer</string>
     <string name="home_transfer_history_subtitle">Unggahan dan unduhan</string>

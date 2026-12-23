@@ -82,6 +82,7 @@ import com.drdisagree.teledrive.presentation.components.rememberKeyboardCollecti
 import com.drdisagree.teledrive.presentation.home.components.BackupCard
 import com.drdisagree.teledrive.presentation.home.components.CollectionLinks
 import com.drdisagree.teledrive.presentation.home.components.PendingSyncCard
+import com.drdisagree.teledrive.presentation.home.components.QuickActions
 import com.drdisagree.teledrive.presentation.home.components.SectionHeader
 import com.drdisagree.teledrive.presentation.home.components.StorageCard
 import com.drdisagree.teledrive.presentation.navigation.LocalBottomBarInset
@@ -95,6 +96,10 @@ import com.drdisagree.teledrive.resources.files_back_import_appear
 import com.drdisagree.teledrive.resources.files_nothing_here_yet
 import com.drdisagree.teledrive.resources.home_cancel_backup_action
 import com.drdisagree.teledrive.resources.home_cancel_backup_title
+import com.drdisagree.teledrive.resources.home_greeting_afternoon
+import com.drdisagree.teledrive.resources.home_greeting_evening
+import com.drdisagree.teledrive.resources.home_greeting_morning
+import com.drdisagree.teledrive.resources.home_greeting_night
 import com.drdisagree.teledrive.resources.home_lock_app
 import com.drdisagree.teledrive.resources.home_open_drives
 import com.drdisagree.teledrive.resources.home_queued_uploads_discarded_files
@@ -102,6 +107,8 @@ import com.drdisagree.teledrive.resources.home_section_favorites
 import com.drdisagree.teledrive.resources.home_section_recent
 import com.drdisagree.teledrive.resources.home_section_storage
 import com.drdisagree.teledrive.resources.home_see_all
+import java.time.LocalTime
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -185,7 +192,24 @@ fun HomeScreen(
         snackbarHost = { BottomBarSnackbarHost(snackbarHostState) },
         topBar = {
             LargeFlexibleTopAppBar(
-                title = { Text(stringResource(Res.string.app_name)) },
+                title = {
+                    val greetingRes = greetingForHour(LocalTime.now().hour)
+
+                    Column {
+                        Text(
+                            text = stringResource(greetingRes),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = stringResource(Res.string.app_name),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                },
                 subtitle = {
                     AnimatedVisibility(
                         visible = status != null,
@@ -269,7 +293,7 @@ fun HomeScreen(
                     top = 8.dp,
                     bottom = 24.dp + LocalBottomBarInset.current
                 ),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 if (state.missingPermissions.isNotEmpty()) {
                     item(key = "permissions") {
@@ -283,6 +307,34 @@ fun HomeScreen(
                                 }
                             )
                         }
+                    }
+                }
+
+                if (state.storage.any { it.totalBytes > 0 }) {
+                    item(key = "storage") {
+                        Column(Modifier.animateItem()) {
+                            SectionHeader(stringResource(Res.string.home_section_storage))
+                            Spacer(Modifier.height(10.dp))
+                            StorageCard(
+                                slices = state.storage,
+                                onOpenAllFiles = onOpenAllFiles,
+                                onOpenCategory = onOpenCategory,
+                                modifier = Modifier.focusable(
+                                    enabled = LocalPlatformCapabilities.current.usesRemoteControl
+                                )
+                            )
+                        }
+                    }
+                }
+
+                item(key = "quick-actions") {
+                    Column(Modifier.animateItem()) {
+                        QuickActions(
+                            onUpload = onOpenAllFiles,
+                            onFolders = onOpenAllFiles,
+                            onPhotos = { onOpenCategory(FileCategory.IMAGE) },
+                            onTrash = onOpenTrash
+                        )
                     }
                 }
 
@@ -415,23 +467,6 @@ fun HomeScreen(
                     }
                 }
 
-                if (state.storage.any { it.totalBytes > 0 }) {
-                    item(key = "storage") {
-                        Column(Modifier.animateItem()) {
-                            SectionHeader(stringResource(Res.string.home_section_storage))
-                            Spacer(Modifier.height(8.dp))
-                            StorageCard(
-                                slices = state.storage,
-                                onOpenAllFiles = onOpenAllFiles,
-                                onOpenCategory = onOpenCategory,
-                                modifier = Modifier.focusable(
-                                    enabled = LocalPlatformCapabilities.current.usesRemoteControl
-                                )
-                            )
-                        }
-                    }
-                }
-
                 if (state.totalFiles == 0 && !state.rebuilding && state.favoriteFolders.isEmpty()) {
                     item(key = "empty") {
                         Column(Modifier.animateItem()) {
@@ -472,4 +507,16 @@ fun HomeScreen(
     }
 }
 
-private val AVATAR_SIZE = 32.dp
+private fun greetingForHour(hour: Int): StringResource = when (hour) {
+    in MORNING_START until AFTERNOON_START -> Res.string.home_greeting_morning
+    in AFTERNOON_START until EVENING_START -> Res.string.home_greeting_afternoon
+    in EVENING_START until NIGHT_START -> Res.string.home_greeting_evening
+    else -> Res.string.home_greeting_night
+}
+
+private val AVATAR_SIZE = 36.dp
+
+private const val MORNING_START = 4
+private const val AFTERNOON_START = 10
+private const val EVENING_START = 15
+private const val NIGHT_START = 18

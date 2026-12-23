@@ -109,7 +109,7 @@ internal fun FloatingNavigationBar(
     }
 }
 
-private val BAR_HEIGHT = 64.dp
-private val PILL_HEIGHT = 44.dp
+private val BAR_HEIGHT = 68.dp
+private val PILL_HEIGHT = 48.dp
 private val BAR_PADDING = (BAR_HEIGHT - PILL_HEIGHT) / 2
 private val ITEM_SPACING = 4.dp

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -45,15 +46,16 @@ internal fun StorageLegend(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .heightIn(min = ROW_MIN_HEIGHT)
                     .clickable(role = Role.Button) { onOpenCategory(slice.category) }
                     .semantics(mergeDescendants = true) {}
-                    .padding(start = 20.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+                    .padding(start = 20.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
                     modifier = Modifier
                         .size(ICON_TILE)
-                        .background(color.copy(alpha = TILE_ALPHA), MaterialTheme.shapes.medium),
+                        .background(color.copy(alpha = TILE_ALPHA), MaterialTheme.shapes.small),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -74,7 +76,7 @@ internal fun StorageLegend(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "$count · ${Formatters.bytes(slice.totalBytes)}",
+                        text = count,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -83,6 +85,14 @@ internal fun StorageLegend(
                 }
 
                 Spacer(Modifier.width(12.dp))
+                Text(
+                    text = Formatters.bytes(slice.totalBytes),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1
+                )
+
+                Spacer(Modifier.width(8.dp))
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                     contentDescription = null,
@@ -93,7 +103,8 @@ internal fun StorageLegend(
     }
 }
 
-private val ICON_TILE = 40.dp
+private val ROW_MIN_HEIGHT = 56.dp
+private val ICON_TILE = 44.dp
 private val ICON_SIZE = 22.dp
 
 private const val TILE_ALPHA = 0.16f

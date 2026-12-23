@@ -33,9 +33,9 @@ fun FileCategory.label(): String = stringResource(
 @Composable
 fun FileCategory.chartColor(): Color = when (this) {
     FileCategory.IMAGE -> ChartPalette.Blue
-    FileCategory.VIDEO -> ChartPalette.Violet
-    FileCategory.AUDIO -> ChartPalette.Teal
-    FileCategory.DOCUMENT -> ChartPalette.Amber
+    FileCategory.VIDEO -> ChartPalette.Amber
+    FileCategory.AUDIO -> ChartPalette.Violet
+    FileCategory.DOCUMENT -> ChartPalette.Teal
     FileCategory.BOOK -> ChartPalette.Brown
     FileCategory.ARCHIVE -> ChartPalette.Rose
     FileCategory.APP -> ChartPalette.Green
