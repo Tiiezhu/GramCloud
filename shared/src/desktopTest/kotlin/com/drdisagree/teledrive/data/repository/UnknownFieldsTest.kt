@@ -42,7 +42,8 @@ class UnknownFieldsTest {
 
         publisher().publish(dao.byId("f1")!!)
 
-        val written = telegram.editedCaptions.getValue(20)
+        val written = database.captionOverrideDao().byMessage(TEST_CHAT, 20)!!.caption
+        assertTrue(telegram.editedCaptions.isEmpty())
         assertTrue(written, written.contains(""""zz":{"k":1}"""))
         assertTrue(written, written.contains(""""n":"b.jpg""""))
     }
@@ -68,7 +69,6 @@ class UnknownFieldsTest {
     }
 
     private fun publisher() = FileManifestPublisher(
-        telegram,
         harness.codec,
         harness.folderPaths,
         database.filePartDao(),

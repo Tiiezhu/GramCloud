@@ -1,5 +1,7 @@
 package com.drdisagree.teledrive.domain.model
 
+import com.drdisagree.teledrive.core.telegram.DriveTitles
+
 data class DriveChannel(
     val chatId: Long,
     val title: String,
@@ -22,7 +24,7 @@ data class DriveChannel(
 
     /** The part the user chose, empty for a drive that was never named. */
     val label: String
-        get() = title.removePrefix(DRIVE_PREFIX).trim()
+        get() = DriveTitles.stripPrefix(title)
 
     val activeBackupFolders: Set<String>
         get() = backupFolders - pausedBackupFolders
@@ -34,9 +36,9 @@ data class DriveChannel(
         get() = displayNameOf(title)
 
     companion object {
-        const val DRIVE_PREFIX = "TeleDrive"
+        const val DRIVE_PREFIX = DriveTitles.CURRENT_PREFIX
 
         fun displayNameOf(title: String): String =
-            title.removePrefix(DRIVE_PREFIX).trim().ifEmpty { DRIVE_PREFIX }
+            DriveTitles.stripPrefix(title).ifEmpty { DRIVE_PREFIX }
     }
 }

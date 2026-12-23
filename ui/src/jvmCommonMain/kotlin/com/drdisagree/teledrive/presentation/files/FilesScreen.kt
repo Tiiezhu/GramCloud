@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -48,6 +50,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -138,6 +141,7 @@ import com.drdisagree.teledrive.resources.common_clear_selection
 import com.drdisagree.teledrive.resources.common_confirm_trash_count_title
 import com.drdisagree.teledrive.resources.common_create
 import com.drdisagree.teledrive.resources.common_deselect_all
+import com.drdisagree.teledrive.resources.common_dismiss
 import com.drdisagree.teledrive.resources.common_download
 import com.drdisagree.teledrive.resources.common_free_space
 import com.drdisagree.teledrive.resources.common_make_available_offline
@@ -146,6 +150,7 @@ import com.drdisagree.teledrive.resources.common_organize
 import com.drdisagree.teledrive.resources.common_remove_from_offline
 import com.drdisagree.teledrive.resources.common_rename
 import com.drdisagree.teledrive.resources.common_restore_trash_emptied
+import com.drdisagree.teledrive.resources.common_retry
 import com.drdisagree.teledrive.resources.common_select_all
 import com.drdisagree.teledrive.resources.common_selection_count
 import com.drdisagree.teledrive.resources.common_share
@@ -190,6 +195,8 @@ import com.drdisagree.teledrive.resources.files_share_destination_confirm
 import com.drdisagree.teledrive.resources.files_share_destination_title
 import com.drdisagree.teledrive.resources.files_show_in_file_manager
 import com.drdisagree.teledrive.resources.files_sort
+import com.drdisagree.teledrive.resources.info_backup_failed_title
+import com.drdisagree.teledrive.resources.info_backup_failed_unknown
 import com.drdisagree.teledrive.resources.info_details
 import com.drdisagree.teledrive.resources.note_edit_action
 import com.drdisagree.teledrive.resources.note_new
@@ -1152,6 +1159,59 @@ fun FilesScreen(
             folderPath = info.folderPath
         )
     }
+
+    val uploadFailure by viewModel.uploadFailure.collectAsStateWithLifecycle()
+    uploadFailure?.let { target ->
+        UploadFailureDialog(
+            target = target,
+            onRetry = viewModel::retryUploadFailure,
+            onDismiss = viewModel::dismissUploadFailure
+        )
+    }
+}
+
+@Composable
+private fun UploadFailureDialog(
+    target: UploadFailureTarget,
+    onRetry: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    GlassAlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(Res.string.info_backup_failed_title)) },
+        text = {
+            FocusRingHost {
+                Column {
+                    Text(
+                        text = target.fileName,
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = target.reason ?: stringResource(Res.string.info_backup_failed_unknown),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            FocusRingHost {
+                Button(
+                    onClick = onRetry,
+                    shapes = ButtonDefaults.shapes()
+                ) { Text(stringResource(Res.string.common_retry)) }
+            }
+        },
+        dismissButton = {
+            FocusRingHost {
+                TextButton(
+                    onClick = onDismiss,
+                    shapes = ButtonDefaults.shapes()
+                ) { Text(stringResource(Res.string.common_dismiss)) }
+            }
+        }
+    )
 }
 
 private const val FAB_SCROLL_THRESHOLD = 6f

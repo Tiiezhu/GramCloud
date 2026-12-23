@@ -7,6 +7,7 @@ import androidx.compose.material.icons.filled.CloudQueue
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -22,7 +23,11 @@ import com.drdisagree.teledrive.domain.model.DriveFile
 
 /** A file already in Telegram draws nothing: a badge on every row would carry no information. */
 @Composable
-fun BackupStateBadge(file: DriveFile, modifier: Modifier = Modifier) {
+fun BackupStateBadge(
+    file: DriveFile,
+    modifier: Modifier = Modifier,
+    onFailedClick: (() -> Unit)? = null
+) {
     if (file.backupState == BackupState.BACKED_UP) return
 
     val (icon, tint, label) = when (file.backupState) {
@@ -51,10 +56,24 @@ fun BackupStateBadge(file: DriveFile, modifier: Modifier = Modifier) {
         )
     }
 
-    Icon(
-        imageVector = icon,
-        contentDescription = label,
-        modifier = modifier.size(18.dp),
-        tint = tint
-    )
+    if (file.backupState == BackupState.FAILED && onFailedClick != null) {
+        IconButton(
+            onClick = onFailedClick,
+            modifier = modifier
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = label,
+                modifier = Modifier.size(18.dp),
+                tint = tint
+            )
+        }
+    } else {
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            modifier = modifier.size(18.dp),
+            tint = tint
+        )
+    }
 }

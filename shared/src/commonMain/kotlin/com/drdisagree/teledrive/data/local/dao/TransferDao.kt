@@ -89,6 +89,13 @@ interface TransferDao {
     fun observeActiveForFile(fileId: String): Flow<TransferEntity?>
 
     @Query(
+        """SELECT * FROM transfers
+           WHERE fileId = :fileId AND state = 'FAILED'
+           ORDER BY updatedAt DESC LIMIT 1"""
+    )
+    suspend fun latestFailedForFile(fileId: String): TransferEntity?
+
+    @Query(
         """SELECT id FROM transfers
             WHERE fileId IN (:fileIds) AND state IN ('QUEUED', 'RUNNING', 'PAUSED')"""
     )

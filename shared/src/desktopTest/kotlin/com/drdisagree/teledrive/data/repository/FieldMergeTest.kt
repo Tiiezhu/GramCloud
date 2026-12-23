@@ -2,7 +2,9 @@ package com.drdisagree.teledrive.data.repository
 
 import com.drdisagree.teledrive.core.publish.PublishOutboxDrainer
 import com.drdisagree.teledrive.data.local.NameSortKey
+import com.drdisagree.teledrive.data.remote.telegram.RemoteCaptionOverride
 import com.drdisagree.teledrive.data.remote.telegram.RemoteFileManifest
+import com.drdisagree.teledrive.data.remote.telegram.RemoteFolderState
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -109,7 +111,22 @@ class FieldMergeTest {
     }
 
     private suspend fun syncRemote(remote: RemoteFileManifest) {
-        telegram.documents = listOf(document(20, harness.caption(remote)))
+        val existingOverride = database.captionOverrideDao().byMessage(TEST_CHAT, 20)
+        if (existingOverride != null) {
+            telegram.publishFolderState(
+                RemoteFolderState(
+                    captionOverrides = listOf(
+                        RemoteCaptionOverride(
+                            20,
+                            harness.caption(remote),
+                            maxOf(System.currentTimeMillis(), existingOverride.clock + 1)
+                        )
+                    )
+                )
+            )
+        } else {
+            telegram.documents = listOf(document(20, harness.caption(remote)))
+        }
         harness.newSync().fullResync()
     }
 
@@ -119,7 +136,6 @@ class FieldMergeTest {
         pendingDeleteDao = database.pendingDeleteDao(),
         telegramClient = telegram,
         manifestPublisher = FileManifestPublisher(
-            telegramClient = telegram,
             manifestCodec = harness.codec,
             folderPathResolver = harness.folderPaths,
             filePartDao = database.filePartDao(),
@@ -127,6 +143,7 @@ class FieldMergeTest {
         ),
         folderStateSynchronizer = harness.folderState,
         tombstoneDao = database.folderTombstoneDao(),
-        database = database
+        database = database,
+        captionCleaner = harness.captionCleaner
     )
 }

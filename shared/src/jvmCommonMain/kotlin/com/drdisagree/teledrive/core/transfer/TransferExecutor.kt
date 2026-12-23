@@ -1,6 +1,7 @@
 package com.drdisagree.teledrive.core.transfer
 
 import com.drdisagree.teledrive.core.common.SafeLog
+import com.drdisagree.teledrive.core.common.runCatchingCancellable
 import com.drdisagree.teledrive.core.crypto.DriveKeys
 import com.drdisagree.teledrive.core.crypto.KeyUnavailableException
 import com.drdisagree.teledrive.core.crypto.StreamCrypto
@@ -9,8 +10,10 @@ import com.drdisagree.teledrive.core.files.DownloadWriter
 import com.drdisagree.teledrive.core.files.FileImporter
 import com.drdisagree.teledrive.core.files.Hashing
 import com.drdisagree.teledrive.core.files.LocalCopyDeleter
+import com.drdisagree.teledrive.core.files.MimeTypes
 import com.drdisagree.teledrive.core.files.PartialDownload
 import com.drdisagree.teledrive.core.media.ThumbnailStore
+import com.drdisagree.teledrive.core.publish.CaptionCleaner
 import com.drdisagree.teledrive.core.publish.PublishScheduler
 import com.drdisagree.teledrive.core.telegram.TelegramClient
 import com.drdisagree.teledrive.core.telegram.TelegramDownloadEvent
@@ -78,7 +81,8 @@ class TransferExecutor(
     private val previewUploader: PreviewUploader,
     private val localCopyDeleter: LocalCopyDeleter,
     private val uploadVerifier: UploadVerifier,
-    private val publishScheduler: PublishScheduler
+    private val publishScheduler: PublishScheduler,
+    private val captionCleaner: CaptionCleaner
 ) {
 
     /**
@@ -250,7 +254,11 @@ class TransferExecutor(
                 chatId = chatId,
                 localPath = uploadPath,
                 fileName = uploadName,
-                mimeType = if (encrypt) "application/octet-stream" else entity.mimeType,
+                mimeType = if (encrypt) {
+                    "application/octet-stream"
+                } else {
+                    MimeTypes.uploadMimeType(entity.mimeType, entity.name)
+                },
                 caption = caption,
                 thumbnailPath = previewPath
             ).failWhenIdle(messages.uploadStalled).collect { event ->
@@ -296,7 +304,7 @@ class TransferExecutor(
                             encrypted = encrypt
                         )
                         fileDao.setRemoteBase(entity.id, FileBase.of(manifest).toText())
-                        publishChangesMadeDuringUpload(entity.id, manifest)
+                        fileDao.markPendingPublish(listOf(entity.id))
 
                         if (transfer.type == TransferType.BACKUP) {
                             backupDao.upsertRecord(
@@ -322,8 +330,14 @@ class TransferExecutor(
                             }
 
                         finishPreview(preview, document.messageId)
+                        runCatchingCancellable {
+                            captionCleaner.queue(document.chatId, document.messageId, caption)
+                            publishScheduler.kick()
+                        }.onFailure { SafeLog.w(TAG, "Post-upload publish kick failed", it) }
                         if (check == UploadCheck.VERIFIED) {
-                            releaseLocalCopy(transfer.type, entity, localPath, contentHash)
+                            runCatchingCancellable {
+                                releaseLocalCopy(transfer.type, entity, localPath, contentHash)
+                            }.onFailure { SafeLog.w(TAG, "Post-upload local copy cleanup failed", it) }
                         }
 
                         transferDao.setCompleted(transfer.id, System.currentTimeMillis())
@@ -347,12 +361,28 @@ class TransferExecutor(
         }
     }
 
-    private suspend fun publishChangesMadeDuringUpload(id: String, uploaded: RemoteFileManifest) {
-        val current = fileDao.byId(id) ?: return
-        if (FileBase.of(current) == FileBase.of(uploaded)) return
-
-        fileDao.markPendingPublish(listOf(id))
-        publishScheduler.kick()
+    private fun queuePartCaptions(
+        parts: List<FilePartEntity>,
+        manifest: RemoteFileManifest,
+        encrypt: Boolean
+    ) {
+        val partCount = parts.size
+        for (part in parts) {
+            val partChatId = part.chatId ?: continue
+            val partMessageId = part.messageId ?: continue
+            val partManifest = manifest.copy(
+                version = RemoteFileManifest.PART_VERSION,
+                partCount = partCount,
+                partIndex = part.partIndex,
+                partOffset = part.plainOffset,
+                partSize = part.plainSize
+            )
+            captionCleaner.queue(
+                partChatId,
+                partMessageId,
+                manifestCodec.encode(partManifest, encrypt, partChatId)
+            )
+        }
     }
 
     private suspend fun finishPreview(preview: PendingPreview, messageId: Long?) {
@@ -364,13 +394,15 @@ class TransferExecutor(
                 preview.supersededMessageId == null
 
         withContext(NonCancellable) {
-            previewUploader.attach(
-                fileId = preview.entity.id,
-                chatId = preview.chatId,
-                encrypt = preview.encrypt,
-                thumbnailPath = preview.thumbnailPath,
-                replacedIcon = preview.previousIcon.takeUnless { oldMessageKept }
-            )
+            runCatchingCancellable {
+                previewUploader.attach(
+                    fileId = preview.entity.id,
+                    chatId = preview.chatId,
+                    encrypt = preview.encrypt,
+                    thumbnailPath = preview.thumbnailPath,
+                    replacedIcon = preview.previousIcon.takeUnless { oldMessageKept }
+                )
+            }.onFailure { SafeLog.w(TAG, "Post-upload preview attach failed", it) }
         }
     }
 
@@ -469,7 +501,7 @@ class TransferExecutor(
                                 encrypted = encrypt
                             )
                             fileDao.setRemoteBase(entity.id, FileBase.of(manifest).toText())
-                            publishChangesMadeDuringUpload(entity.id, manifest)
+                            fileDao.markPendingPublish(listOf(entity.id))
                             if (transfer.type == TransferType.BACKUP) {
                                 backupDao.upsertRecord(
                                     BackupRecordEntity(
@@ -492,8 +524,22 @@ class TransferExecutor(
                             }
 
                             finishPreview(preview, first.messageId)
+                            runCatchingCancellable {
+                                queuePartCaptions(
+                                    parts = event.parts,
+                                    manifest = manifest.copy(
+                                        contentHash = event.contentHash ?: manifest.contentHash
+                                    ),
+                                    encrypt = encrypt
+                                )
+                                publishScheduler.kick()
+                            }.onFailure { SafeLog.w(TAG, "Post-upload part publish kick failed", it) }
                             if (check == UploadCheck.VERIFIED) {
-                                releaseLocalCopy(transfer.type, entity, localPath, contentHash)
+                                runCatchingCancellable {
+                                    releaseLocalCopy(transfer.type, entity, localPath, contentHash)
+                                }.onFailure {
+                                    SafeLog.w(TAG, "Post-upload local copy cleanup failed", it)
+                                }
                             }
 
                             transferDao.setCompleted(transfer.id, System.currentTimeMillis())

@@ -3,6 +3,7 @@ package com.drdisagree.teledrive.domain.repository
 import androidx.paging.PagingData
 import com.drdisagree.teledrive.core.common.AppResult
 import com.drdisagree.teledrive.core.files.LocalCleanup
+import com.drdisagree.teledrive.core.files.NoteExtensions
 import com.drdisagree.teledrive.domain.model.DriveFile
 import com.drdisagree.teledrive.domain.model.DriveFolder
 import com.drdisagree.teledrive.domain.model.FileQuerySpec
@@ -139,7 +140,8 @@ interface FileRepository {
         fileId: String?,
         folderId: String?,
         title: String,
-        body: String
+        body: String,
+        extension: String = NoteExtensions.DEFAULT
     ): AppResult<String>
 
     suspend fun readNote(fileId: String): AppResult<String>

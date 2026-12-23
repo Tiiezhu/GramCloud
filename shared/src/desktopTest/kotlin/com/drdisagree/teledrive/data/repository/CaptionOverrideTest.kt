@@ -1,6 +1,5 @@
 package com.drdisagree.teledrive.data.repository
 
-import com.drdisagree.teledrive.core.common.AppError
 import com.drdisagree.teledrive.core.common.AppResult
 import com.drdisagree.teledrive.core.crypto.WrappedKeyRepository
 import com.drdisagree.teledrive.core.publish.PublishOutboxDrainer
@@ -79,42 +78,20 @@ class CaptionOverrideTest {
     }
 
     @Test
-    fun `a refused edit on a deleted message saves nothing`() = runBlocking {
-        syncOne(manifest("f1", "a.webp"))
-        val uploadsBefore = telegram.uploads.size
-        telegram.documents = emptyList()
-        refuseEdits()
-        rename("f1", "b.webp")
-
-        drainer().drain(isStopped = { false })
-
-        assertNull(overrides.byMessage(TEST_CHAT, 20))
-        assertEquals(uploadsBefore, telegram.uploads.size)
-    }
-
-    @Test
-    fun `other edit failures save nothing`() = runBlocking {
+    fun `publishing always saves an override and never edits the message caption`() = runBlocking {
         syncOne(manifest("f1", "a.webp"))
         rename("f1", "b.webp")
-        val failures = listOf(
-            TelegramException(400, "MESSAGE_NOT_MODIFIED"),
-            TelegramException(400, "MESSAGE_TOO_LONG"),
-            TelegramException(400, "Message not found"),
-            TelegramException(403, "CHAT_WRITE_FORBIDDEN"),
-            TelegramException(500, "Internal Server Error"),
-            TelegramException(429, "Too Many Requests: retry after 3", retryAfterSeconds = 3)
-        )
+        var edits = 0
+        telegram.onEditCaption = { edits++ }
 
-        for (failure in failures) {
-            telegram.onEditCaption = { throw failure }
-            val result = publisher().publish(files.byId("f1")!!)
+        val result = publisher().publish(files.byId("f1")!!)
 
-            assertTrue(failure.message, result is AppResult.Failure)
-            assertNull(failure.message, overrides.byMessage(TEST_CHAT, 20))
-        }
-
-        val rateLimited = (publisher().publish(files.byId("f1")!!) as AppResult.Failure).error
-        assertEquals(AppError.RateLimited(3), rateLimited)
+        assertTrue(result is AppResult.Success)
+        assertEquals(0, edits)
+        assertTrue(telegram.editedCaptions.isEmpty())
+        val saved = overrides.byMessage(TEST_CHAT, 20)!!
+        assertEquals("b.webp", decode(saved.caption).name)
+        assertTrue(saved.pendingPublish)
     }
 
     @Test
@@ -143,6 +120,7 @@ class CaptionOverrideTest {
         val sync = harness.newSync()
         telegram.documents = listOf(document(20, harness.caption(manifest("f1", "a.webp"))))
         sync.fullResync()
+        val kicksBefore = harness.scheduler.kicks
 
         telegram.publishFolderState(
             RemoteFolderState(
@@ -158,7 +136,7 @@ class CaptionOverrideTest {
         val row = files.byId("f1")!!
         assertEquals("b.webp", row.name)
         assertFalse(row.pendingPublish)
-        assertEquals(0, harness.scheduler.kicks)
+        assertEquals(kicksBefore, harness.scheduler.kicks)
         assertTrue(telegram.uploads.isEmpty())
         assertTrue(telegram.editedCaptions.isEmpty())
     }
@@ -452,7 +430,7 @@ class CaptionOverrideTest {
 
         rename("f1", "c.webp")
 
-        FileManifestPublisher(telegram, harness.codec, harness.folderPaths, database.filePartDao(), racing)
+        FileManifestPublisher(harness.codec, harness.folderPaths, database.filePartDao(), racing)
             .publish(files.byId("f1")!!)
 
         val saved = overrides.byMessage(TEST_CHAT, 20)!!
@@ -551,7 +529,7 @@ class CaptionOverrideTest {
     )
 
     private fun publisher(on: SyncHarness = harness) = FileManifestPublisher(
-        on.telegram, on.codec, on.folderPaths, on.database.filePartDao(), on.database.captionOverrideDao()
+        on.codec, on.folderPaths, on.database.filePartDao(), on.database.captionOverrideDao()
     )
 
     private fun drainer(on: SyncHarness = harness) = PublishOutboxDrainer(
@@ -562,7 +540,8 @@ class CaptionOverrideTest {
         manifestPublisher = publisher(on),
         folderStateSynchronizer = on.folderState,
         tombstoneDao = on.database.folderTombstoneDao(),
-        database = on.database
+        database = on.database,
+        captionCleaner = on.captionCleaner
     )
 
     private companion object {

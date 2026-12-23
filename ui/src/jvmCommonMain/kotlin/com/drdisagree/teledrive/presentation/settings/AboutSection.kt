@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Autorenew
 import androidx.compose.material.icons.filled.Update
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -29,6 +30,8 @@ import com.drdisagree.teledrive.resources.about_auto_check_summary
 import com.drdisagree.teledrive.resources.about_check_updates
 import com.drdisagree.teledrive.resources.about_check_updates_summary
 import com.drdisagree.teledrive.resources.about_checking
+import com.drdisagree.teledrive.resources.about_clean_captions
+import com.drdisagree.teledrive.resources.about_clean_captions_summary
 import com.drdisagree.teledrive.resources.about_section_updates
 import com.drdisagree.teledrive.resources.about_tagline
 import com.drdisagree.teledrive.resources.about_update_ready
@@ -111,6 +114,18 @@ fun AboutSection(state: SettingsUiState, viewModel: SettingsViewModel) {
                 onChange = { value ->
                     viewModel.update { it.copy(updateCheckEnabled = value) }
                 }
+            )
+        }
+    }
+
+    Spacer(Modifier.height(12.dp))
+    SettingsGroup {
+        add {
+            SettingsClickRow(
+                title = stringResource(Res.string.about_clean_captions),
+                icon = Icons.Filled.VisibilityOff,
+                subtitle = stringResource(Res.string.about_clean_captions_summary),
+                onClick = null
             )
         }
     }

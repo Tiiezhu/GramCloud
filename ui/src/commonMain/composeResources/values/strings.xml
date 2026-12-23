@@ -440,6 +440,8 @@
     <string name="info_backup">Backup</string>
     <string name="info_backup_done">Backed up to Telegram</string>
     <string name="info_backup_failed">Failed</string>
+    <string name="info_backup_failed_title">Upload failed</string>
+    <string name="info_backup_failed_unknown">The upload could not be completed.</string>
     <string name="info_backup_none">Not backed up</string>
     <string name="info_backup_queued">Queued</string>
     <string name="info_backup_uploading">Uploading</string>
@@ -468,6 +470,7 @@
     <string name="note_code">Code</string>
     <string name="note_edit">Edit note</string>
     <string name="note_edit_action">Edit text</string>
+    <string name="note_file_type">File type</string>
     <string name="note_heading">Heading</string>
     <string name="note_italic">Italic</string>
     <string name="note_link">Link</string>
@@ -1004,6 +1007,8 @@
     <string name="about_check_updates">Check for updates</string>
     <string name="about_check_updates_summary">Compares this build with the latest release</string>
     <string name="about_checking">Checking…</string>
+    <string name="about_clean_captions">Clean channel captions</string>
+    <string name="about_clean_captions_summary">File captions in your channel stay clean while metadata is stored hidden in the same channel.</string>
     <string name="about_donate">Buy me a coffee</string>
     <string name="about_donate_summary">Support the work behind the app</string>
     <string name="about_no_update">You are on the latest version</string>

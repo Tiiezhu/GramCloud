@@ -6,6 +6,7 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.drdisagree.teledrive.core.crypto.StreamCrypto
 import com.drdisagree.teledrive.core.crypto.WrappedKeyRepository
 import com.drdisagree.teledrive.core.files.NoteStore
+import com.drdisagree.teledrive.core.publish.CaptionCleaner
 import com.drdisagree.teledrive.data.local.database.TeleDriveDatabase
 import com.drdisagree.teledrive.data.remote.telegram.ManifestCodec
 import com.drdisagree.teledrive.data.remote.telegram.RemoteFileManifest
@@ -63,6 +64,7 @@ internal class SyncHarness(
     )
     val indexSnapshot = IndexSnapshot(storagePaths, telegram, folderState)
     val noteStore = NoteStore(storagePaths)
+    val captionCleaner = CaptionCleaner(telegram, database.captionOverrideDao(), codec)
 
     fun newSync() = SyncRepositoryImpl(
         telegramClient = telegram,
@@ -87,6 +89,7 @@ internal class SyncHarness(
         noteStore = noteStore,
         transferDao = database.transferDao(),
         captionOverrideDao = database.captionOverrideDao(),
+        captionCleaner = captionCleaner,
         database = database
     )
 

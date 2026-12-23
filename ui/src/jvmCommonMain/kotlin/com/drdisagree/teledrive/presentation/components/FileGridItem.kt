@@ -49,7 +49,8 @@ fun FileGridItem(
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
-    checked: Boolean = selected
+    checked: Boolean = selected,
+    onFailedBadgeClick: (() -> Unit)? = null
 ) {
     Column(
         modifier = modifier
@@ -101,12 +102,19 @@ fun FileGridItem(
             }
 
             if (file.backupState != BackupState.BACKED_UP) {
+                val interactiveFailed =
+                    file.backupState == BackupState.FAILED && onFailedBadgeClick != null
                 BackupStateBadge(
                     file = file,
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(6.dp)
-                        .alpha(BADGE_ALPHA)
+                    onFailedClick = onFailedBadgeClick,
+                    modifier = if (interactiveFailed) {
+                        Modifier.align(Alignment.BottomEnd)
+                    } else {
+                        Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(6.dp)
+                            .alpha(BADGE_ALPHA)
+                    }
                 )
             }
         }

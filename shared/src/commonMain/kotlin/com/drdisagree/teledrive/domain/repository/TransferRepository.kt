@@ -24,6 +24,8 @@ interface TransferRepository {
 
     fun observeActiveForFile(fileId: String): Flow<TransferTask?>
 
+    suspend fun latestFailureReason(fileId: String): String?
+
     fun observeActiveDownloads(): Flow<List<TransferTask>>
 
     suspend fun enqueueUpload(fileId: String, priority: Int = 0): AppResult<String>

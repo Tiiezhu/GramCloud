@@ -436,6 +436,8 @@
     <string name="info_backup">Cadangan</string>
     <string name="info_backup_done">Dicadangkan di Telegram</string>
     <string name="info_backup_failed">Gagal</string>
+    <string name="info_backup_failed_title">Gagal mengunggah</string>
+    <string name="info_backup_failed_unknown">Unggahan tidak dapat diselesaikan.</string>
     <string name="info_backup_none">Belum dicadangkan</string>
     <string name="info_backup_queued">Antre</string>
     <string name="info_backup_uploading">Mengunggah</string>
@@ -464,6 +466,7 @@
     <string name="note_code">Kode</string>
     <string name="note_edit">Edit catatan</string>
     <string name="note_edit_action">Edit teks</string>
+    <string name="note_file_type">Tipe file</string>
     <string name="note_heading">Judul</string>
     <string name="note_italic">Miring</string>
     <string name="note_link">Tautan</string>
@@ -1006,6 +1009,8 @@
     <string name="about_check_updates">Periksa Pembaruan</string>
     <string name="about_check_updates_summary">Mencari ketersediaan versi terbaru secara manual</string>
     <string name="about_checking">Memeriksa...</string>
+    <string name="about_clean_captions">Caption channel bersih</string>
+    <string name="about_clean_captions_summary">Caption file di channel tetap bersih dan metadata tersimpan tersembunyi di channel yang sama.</string>
     <string name="about_donate">Traktir saya Kopi</string>
     <string name="about_donate_summary">Dukung pengembangan aplikasi ini</string>
     <string name="about_no_update">Aplikasi Anda sudah dalam versi terbaru</string>

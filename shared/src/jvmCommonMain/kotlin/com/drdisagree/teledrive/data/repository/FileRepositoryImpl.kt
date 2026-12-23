@@ -16,6 +16,7 @@ import com.drdisagree.teledrive.core.files.LocalCleanup
 import com.drdisagree.teledrive.core.files.LocalCopyDeleter
 import com.drdisagree.teledrive.core.files.Markdown
 import com.drdisagree.teledrive.core.files.MimeTypes
+import com.drdisagree.teledrive.core.files.NoteExtensions
 import com.drdisagree.teledrive.core.files.NoteStore
 import com.drdisagree.teledrive.core.media.CaptureTime
 import com.drdisagree.teledrive.core.media.MediaMetadataExtractor
@@ -688,10 +689,21 @@ class FileRepositoryImpl(
         fileId: String?,
         folderId: String?,
         title: String,
-        body: String
+        body: String,
+        extension: String
     ): AppResult<String> {
-        val name = noteStore.fileName(title.ifBlank { fallbackTitle(body) })
         val existing = fileId?.let { fileDao.byId(it) }
+        val baseTitle = title.ifBlank { fallbackTitle(body) }
+        val name = if (existing != null) {
+            val preserved = NoteExtensions.fromFileName(existing.name)
+            if (preserved != null) {
+                noteStore.fileName(baseTitle, preserved)
+            } else {
+                FileNameUtils.sanitize(baseTitle.trim().ifEmpty { existing.name })
+            }
+        } else {
+            noteStore.fileName(baseTitle, extension)
+        }
         val file = noteStore.write(name, body, existing?.localPath)
         val now = System.currentTimeMillis()
 
@@ -712,9 +724,15 @@ class FileRepositoryImpl(
             runCatching { telegramClient.deleteMessages(chatId, listOfNotNull(messageId, icon)) }
         }
 
+        val resolvedMime = MimeTypes.fromFileName(name)
+            .takeUnless { it == MimeTypes.GENERIC }
+            ?: existing.mimeType
+
         fileDao.upsert(
             existing.copy(
                 name = name,
+                mimeType = resolvedMime,
+                category = FileCategory.fromMimeType(resolvedMime, name),
                 localPath = file.absolutePath,
                 sizeBytes = file.length(),
                 contentHash = null,

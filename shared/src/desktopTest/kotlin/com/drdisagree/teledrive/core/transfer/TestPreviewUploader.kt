@@ -29,7 +29,6 @@ internal fun testPreviewUploader(
         override fun clear() = Unit
     },
     manifestPublisher = FileManifestPublisher(
-        telegram,
         ManifestCodec(StreamCrypto(), testDriveKeys()),
         FolderPathResolver(
             database.folderDao(),

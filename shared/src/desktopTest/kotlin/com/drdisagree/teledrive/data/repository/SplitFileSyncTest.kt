@@ -86,14 +86,15 @@ class SplitFileSyncTest {
     }
 
     @Test
-    fun `a healthy split file is left alone`() = runBlocking {
+    fun `a healthy split file needs no repair`() = runBlocking {
         telegram.documents = splitFile(damagedFirstPart = false)
 
         sync.fullResync()
 
         assertEquals(listOf(0, 1, 2), database.filePartDao().partsOf(SPLIT_ID).map { it.partIndex })
         assertFalse(database.fileDao().byId(SPLIT_ID)!!.pendingPublish)
-        assertEquals(0, scheduler.kicks)
+        assertTrue(harness.captionCleaner.hasQueued())
+        assertEquals(1, scheduler.kicks)
     }
 
     @Test
@@ -107,7 +108,8 @@ class SplitFileSyncTest {
         assertEquals(0, row!!.partCount)
         assertFalse(row.pendingPublish)
         assertTrue(database.filePartDao().partsOf("single").isEmpty())
-        assertEquals(0, scheduler.kicks)
+        assertTrue(harness.captionCleaner.hasQueued())
+        assertEquals(1, scheduler.kicks)
     }
 
     @Test
@@ -116,7 +118,6 @@ class SplitFileSyncTest {
         sync.fullResync()
 
         val publisher = FileManifestPublisher(
-            telegramClient = telegram,
             manifestCodec = harness.codec,
             folderPathResolver = harness.folderPaths,
             filePartDao = database.filePartDao(),
@@ -126,7 +127,11 @@ class SplitFileSyncTest {
 
         publisher.publish(row)
 
-        val written = harness.codec.decode(telegram.editedCaptions.getValue(10L), TEST_CHAT)!!
+        val written = harness.codec.decode(
+            database.captionOverrideDao().byMessage(TEST_CHAT, 10L)!!.caption,
+            TEST_CHAT
+        )!!
+        assertTrue(telegram.editedCaptions.isEmpty())
         assertTrue(written.isPart)
         assertEquals(0, written.partIndex)
         assertEquals(3, written.partCount)
@@ -142,7 +147,6 @@ class SplitFileSyncTest {
         sync.fullResync()
 
         val publisher = FileManifestPublisher(
-            telegramClient = telegram,
             manifestCodec = harness.codec,
             folderPathResolver = harness.folderPaths,
             filePartDao = database.filePartDao(),
@@ -151,7 +155,11 @@ class SplitFileSyncTest {
 
         publisher.publish(database.fileDao().byId("single")!!)
 
-        val written = harness.codec.decode(telegram.editedCaptions.getValue(20L), TEST_CHAT)!!
+        val written = harness.codec.decode(
+            database.captionOverrideDao().byMessage(TEST_CHAT, 20L)!!.caption,
+            TEST_CHAT
+        )!!
+        assertTrue(telegram.editedCaptions.isEmpty())
         assertFalse(written.isPart)
         assertEquals(0, written.partCount)
         assertNull(written.iconFileId)

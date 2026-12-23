@@ -6,6 +6,7 @@ import com.drdisagree.teledrive.core.crypto.StreamCrypto
 import com.drdisagree.teledrive.core.dispatchers.DispatcherProvider
 import com.drdisagree.teledrive.core.files.AppStoragePaths
 import com.drdisagree.teledrive.core.files.HashAccumulator
+import com.drdisagree.teledrive.core.files.MimeTypes
 import com.drdisagree.teledrive.core.media.ThumbnailStore
 import com.drdisagree.teledrive.core.publish.PublishScheduler
 import com.drdisagree.teledrive.core.telegram.TelegramClient
@@ -100,7 +101,11 @@ class PartUploader(
                     chatId = chatId,
                     localPath = scratch.absolutePath,
                     fileName = partName,
-                    mimeType = if (encrypt) OCTET_STREAM else entity.mimeType,
+                    mimeType = if (encrypt) {
+                        OCTET_STREAM
+                    } else {
+                        MimeTypes.uploadMimeType(entity.mimeType, entity.name)
+                    },
                     caption = manifestCodec.encode(partManifest, encrypt, chatId),
                     thumbnailPath = if (index == 0) thumbnailPath else null
                 ).collect { event ->

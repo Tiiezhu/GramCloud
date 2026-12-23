@@ -290,12 +290,18 @@ internal fun FilesContent(
 
                 val selected = file.id in state.selection
                 val highlighted = file.id == highlightedFileId
+                val onFailedBadgeClick: (() -> Unit)? = if (!state.selectionMode) {
+                    { viewModel.showUploadFailure(file) }
+                } else {
+                    null
+                }
 
                 if (state.viewMode == ViewMode.GRID) {
                     FileGridItem(
                         file = file,
                         selected = selected,
                         checked = selected && ticks,
+                        onFailedBadgeClick = onFailedBadgeClick,
                         onClick = {
                             if (state.selectionMode && !pointer) viewModel.toggleSelection(file.id)
                             else onOpenFile(
@@ -317,6 +323,7 @@ internal fun FilesContent(
                         selected = selected,
                         checked = selected && ticks,
                         selectionMode = state.selectionMode,
+                        onFailedBadgeClick = onFailedBadgeClick,
                         onClick = {
                             if (state.selectionMode && !pointer) viewModel.toggleSelection(file.id)
                             else onOpenFile(

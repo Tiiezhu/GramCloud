@@ -2,6 +2,8 @@ package com.drdisagree.teledrive.data.repository
 
 import com.drdisagree.teledrive.core.publish.PublishOutboxDrainer
 import com.drdisagree.teledrive.data.local.NameSortKey
+import com.drdisagree.teledrive.data.local.dao.CaptionOverrideDao
+import com.drdisagree.teledrive.data.local.entity.CaptionOverrideEntity
 import com.drdisagree.teledrive.data.local.entity.FolderEntity
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -15,6 +17,7 @@ class PublishDuringEditTest {
     private val database = harness.database
     private val files = database.fileDao()
     private val folders = database.folderDao()
+    private val overrides = database.captionOverrideDao()
     private val telegram = harness.telegram
 
     @After
@@ -28,15 +31,20 @@ class PublishDuringEditTest {
         files.rename("f1", "b.jpg", NameSortKey.of("b.jpg"), 5_000)
         files.markPendingPublish(listOf("f1"))
 
-        telegram.onEditCaption = {
-            telegram.onEditCaption = {}
-            files.rename("f1", "c.jpg", NameSortKey.of("c.jpg"), 6_000)
+        var renamed = false
+        val hooked = hookedOverrides {
+            if (!renamed) {
+                renamed = true
+                files.rename("f1", "c.jpg", NameSortKey.of("c.jpg"), 6_000)
+            }
         }
 
-        drainer().drain(isStopped = { false })
+        drainer(hooked).drain(isStopped = { false })
 
         assertFalse(files.byId("f1")!!.pendingPublish)
-        assertEquals("c.jpg", harness.codec.decode(telegram.editedCaptions.getValue(20L), TEST_CHAT)!!.name)
+        val published = telegram.uploadedFolderState().captionOverrides.single { it.messageId == 20L }
+        assertEquals("c.jpg", harness.codec.decode(published.caption, TEST_CHAT)!!.name)
+        assertEquals("", telegram.editedCaptions.getValue(20L))
     }
 
     @Test
@@ -89,23 +97,24 @@ class PublishDuringEditTest {
         files.move(ids, "new", 5_000)
         files.markPendingPublish(ids)
 
-        val edits = mutableListOf<Long>()
-        telegram.onEditCaption = { messageId ->
-            edits += messageId
-            if (edits.size == 1) {
+        val published = mutableListOf<Long>()
+        val hooked = hookedOverrides { messageId ->
+            published += messageId
+            if (published.size == 1) {
                 telegram.documents = telegram.documents.map { it.copy(remoteFileId = it.remoteFileId + "-next") }
                 harness.newSync().fullResync()
             }
         }
         val totals = mutableListOf<Int>()
 
-        drainer().drain(isStopped = { false }, onProgress = { _, total -> totals += total })
+        drainer(hooked).drain(isStopped = { false }, onProgress = { _, total -> totals += total })
 
-        assertEquals(listOf(50L, 40L, 30L, 20L, 10L), edits)
+        assertEquals(listOf(50L, 40L, 30L, 20L, 10L), published)
         assertEquals(setOf(5), totals.toSet())
         assertEquals(0, files.pendingPublishCount())
+        val byMessage = telegram.uploadedFolderState().captionOverrides.associateBy { it.messageId }
         ids.forEach { id ->
-            val caption = telegram.editedCaptions.getValue(files.byId(id)!!.messageId!!)
+            val caption = byMessage.getValue(files.byId(id)!!.messageId!!).caption
 
             assertEquals("new", harness.codec.decode(caption, TEST_CHAT)!!.folderId)
         }
@@ -131,32 +140,59 @@ class PublishDuringEditTest {
         harness.newSync().fullResync()
         files.markPendingPublish(listOf("f1"))
 
-        telegram.onEditCaption = {
-            telegram.onEditCaption = {}
-            folders.rename("trips", "Holidays", 9_000)
-            files.markPendingPublishInFolders(listOf("trips"))
+        var renamed = false
+        val hooked = hookedOverrides {
+            if (!renamed) {
+                renamed = true
+                folders.rename("trips", "Holidays", 9_000)
+                files.markPendingPublishInFolders(listOf("trips"))
+            }
         }
 
-        drainer().drain(isStopped = { false })
+        drainer(hooked).drain(isStopped = { false })
 
         assertEquals(0, files.pendingPublishCount())
-        assertEquals("Holidays", harness.codec.decode(telegram.editedCaptions.getValue(20L), TEST_CHAT)!!.folderPath)
+        val published = telegram.uploadedFolderState().captionOverrides.single { it.messageId == 20L }
+        assertEquals("Holidays", harness.codec.decode(published.caption, TEST_CHAT)!!.folderPath)
     }
 
-    private fun drainer() = PublishOutboxDrainer(
+    private fun hookedOverrides(onWrite: suspend (messageId: Long) -> Unit): CaptionOverrideDao =
+        object : CaptionOverrideDao by overrides {
+            override suspend fun insertIfAbsent(override: CaptionOverrideEntity): Long {
+                onWrite(override.messageId)
+                return overrides.insertIfAbsent(override)
+            }
+
+            override suspend fun replaceIfUnchanged(
+                chatId: Long,
+                messageId: Long,
+                caption: String,
+                clock: Long,
+                pending: Boolean,
+                expectedClock: Long,
+                expectedCaption: String
+            ): Int {
+                onWrite(messageId)
+                return overrides.replaceIfUnchanged(
+                    chatId, messageId, caption, clock, pending, expectedClock, expectedCaption
+                )
+            }
+        }
+
+    private fun drainer(overrideDao: CaptionOverrideDao = overrides) = PublishOutboxDrainer(
         fileDao = files,
         folderDao = folders,
         pendingDeleteDao = database.pendingDeleteDao(),
         telegramClient = telegram,
         manifestPublisher = FileManifestPublisher(
-            telegramClient = telegram,
             manifestCodec = harness.codec,
             folderPathResolver = harness.folderPaths,
             filePartDao = database.filePartDao(),
-            captionOverrideDao = database.captionOverrideDao()
+            captionOverrideDao = overrideDao
         ),
         folderStateSynchronizer = harness.folderState,
         tombstoneDao = database.folderTombstoneDao(),
-        database = database
+        database = database,
+        captionCleaner = harness.captionCleaner
     )
 }

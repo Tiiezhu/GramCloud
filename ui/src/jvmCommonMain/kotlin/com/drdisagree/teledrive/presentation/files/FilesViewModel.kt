@@ -142,6 +142,9 @@ class FilesViewModel(
     private val _infoTarget = MutableStateFlow<FileInfoTarget?>(null)
     val infoTarget: StateFlow<FileInfoTarget?> = _infoTarget.asStateFlow()
 
+    private val _uploadFailure = MutableStateFlow<UploadFailureTarget?>(null)
+    val uploadFailure: StateFlow<UploadFailureTarget?> = _uploadFailure.asStateFlow()
+
     private val _copying = MutableStateFlow(false)
     val copying: StateFlow<Boolean> = _copying.asStateFlow()
 
@@ -1007,6 +1010,34 @@ class FilesViewModel(
 
     fun dismissInfo() = _infoTarget.update { null }
 
+    fun showUploadFailure(file: DriveFile) {
+        viewModelScope.launch {
+            val reason = transferRepository.latestFailureReason(file.id)
+            _uploadFailure.value = UploadFailureTarget(
+                fileId = file.id,
+                fileName = file.name,
+                reason = reason
+            )
+        }
+    }
+
+    fun dismissUploadFailure() {
+        _uploadFailure.value = null
+    }
+
+    fun retryUploadFailure() {
+        val target = _uploadFailure.getAndUpdate { null } ?: return
+        viewModelScope.launch {
+            when (val result = transferRepository.enqueueUpload(target.fileId)) {
+                is AppResult.Success -> _messages.tryEmit(
+                    UiText.Resource(Res.string.files_queued_for_upload, 1)
+                )
+
+                is AppResult.Failure -> _messages.tryEmit(result.error.toUiText())
+            }
+        }
+    }
+
     private fun updatePrefs(transform: (UserPreferences) -> UserPreferences) {
         viewModelScope.launch { settingsRepository.update(transform) }
     }
@@ -1015,3 +1046,9 @@ class FilesViewModel(
         private const val MIN_REFRESH_VISIBLE_MS = 700L
     }
 }
+
+data class UploadFailureTarget(
+    val fileId: String,
+    val fileName: String,
+    val reason: String?
+)

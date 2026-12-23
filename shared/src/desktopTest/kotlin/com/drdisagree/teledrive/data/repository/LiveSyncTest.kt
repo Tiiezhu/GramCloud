@@ -30,6 +30,7 @@ class LiveSyncTest {
     fun `a rename on another device is applied without publishing anything back`() = runBlocking {
         telegram.documents = listOf(document(20, harness.caption(manifest("f1", "a.jpg"))))
         sync.fullResync()
+        val kicksBefore = harness.scheduler.kicks
 
         telegram.documents = listOf(
             document(20, harness.caption(manifest("f1", "b.jpg", modifiedAt = 3_000)))
@@ -39,7 +40,7 @@ class LiveSyncTest {
         val row = database.fileDao().byId("f1")!!
         assertEquals("b.jpg", row.name)
         assertFalse(row.pendingPublish)
-        assertEquals(0, harness.scheduler.kicks)
+        assertEquals(kicksBefore, harness.scheduler.kicks)
         assertTrue(telegram.editedCaptions.isEmpty())
         assertTrue(telegram.uploads.isEmpty())
     }
@@ -111,6 +112,7 @@ class LiveSyncTest {
             document(100L + index, harness.caption(manifest(id, "$id.jpg")))
         }
         sync.fullResync()
+        val kicksBefore = harness.scheduler.kicks
 
         telegram.documents = names.mapIndexed { index, id ->
             document(100L + index, harness.caption(manifest(id, "$id-renamed.jpg", modifiedAt = 3_000)))
@@ -126,6 +128,6 @@ class LiveSyncTest {
         assertTrue(names.all { database.fileDao().byId(it)!!.name == "$it-renamed.jpg" })
         assertEquals(1, telegram.openedChats)
         assertEquals(1, telegram.closedChats)
-        assertEquals(0, harness.scheduler.kicks)
+        assertEquals(kicksBefore, harness.scheduler.kicks)
     }
 }

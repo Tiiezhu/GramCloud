@@ -9,6 +9,7 @@ import com.drdisagree.teledrive.core.files.FileImporter
 import com.drdisagree.teledrive.core.files.PartialDownload
 import com.drdisagree.teledrive.core.media.MediaPart
 import com.drdisagree.teledrive.core.media.ThumbnailStore
+import com.drdisagree.teledrive.core.publish.CaptionCleaner
 import com.drdisagree.teledrive.core.telegram.RemoteDocument
 import com.drdisagree.teledrive.core.telegram.TelegramClient
 import com.drdisagree.teledrive.core.telegram.TelegramDownloadEvent
@@ -44,7 +45,6 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -63,6 +63,7 @@ class EncryptedUploadRoundTripTest {
     private var corruptUpload = false
     private var duringUpload: suspend () -> Unit = {}
     private val scheduler = CountingScheduler()
+    private var lastCleaner: CaptionCleaner? = null
 
     @After
     fun tearDown() {
@@ -124,14 +125,15 @@ class EncryptedUploadRoundTripTest {
     }
 
     @Test
-    fun `an upload with no changes made meanwhile queues no caption edit`() = runBlocking {
+    fun `an upload with no changes still queues override publish and caption cleanup`() = runBlocking {
         record()
         transfer("up", TransferType.UPLOAD)
 
         assertEquals(TransferOutcome.Completed, executor().execute(byId("up")))
 
-        assertFalse(database.fileDao().byId("f1")!!.pendingPublish)
-        assertEquals(0, scheduler.kicks)
+        assertTrue(database.fileDao().byId("f1")!!.pendingPublish)
+        assertTrue(lastCleaner!!.hasQueued())
+        assertEquals(1, scheduler.kicks)
     }
 
     private fun storedInfo() = TelegramFileInfo(
@@ -324,6 +326,9 @@ class EncryptedUploadRoundTripTest {
             override val default = Dispatchers.Default
         }
 
+        val cleaner = CaptionCleaner(telegram, database.captionOverrideDao(), codec)
+        lastCleaner = cleaner
+
         return TransferExecutor(
             messages = namedErrorMessages(),
             storagePaths = paths,
@@ -366,7 +371,8 @@ class EncryptedUploadRoundTripTest {
             previewUploader = testPreviewUploader(database, telegram, thumbnails),
             localCopyDeleter = unused(),
             uploadVerifier = UploadVerifier(telegram, StreamCrypto(), driveKeys),
-            publishScheduler = scheduler
+            publishScheduler = scheduler,
+            captionCleaner = cleaner
         )
     }
 }

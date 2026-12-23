@@ -76,6 +76,13 @@ internal class FakeTelegram : TelegramClient by unused() {
         folderStateFile!!.writeText(json)
     }
 
+    fun publishRawFolderStateBytes(bytes: ByteArray, messageId: Long = 1_000_000) {
+        publishFolderState(RemoteFolderState(), messageId)
+        folderStateFile!!.writeBytes(bytes)
+    }
+
+    fun folderStateBytes(): ByteArray = folderStateFile!!.readBytes()
+
     override suspend fun ensureStorageChat(knownChatId: Long?): Long = TEST_CHAT
 
     override suspend fun fetchDocuments(
@@ -110,7 +117,8 @@ internal class FakeTelegram : TelegramClient by unused() {
         caption: String,
         thumbnailPath: String?
     ): Flow<TelegramUploadEvent> {
-        val content = File(localPath).readText()
+        val bytes = File(localPath).readBytes()
+        val content = bytes.toString(Charsets.UTF_8)
         uploads += fileName to content
         val messageId = nextMessageId++
         val uploaded = RemoteDocument(
@@ -120,13 +128,13 @@ internal class FakeTelegram : TelegramClient by unused() {
             uniqueFileId = "uploaded-unique-$messageId",
             fileName = fileName,
             mimeType = mimeType,
-            sizeBytes = content.length.toLong(),
+            sizeBytes = bytes.size.toLong(),
             caption = caption,
             dateSeconds = uploadDateSeconds
         )
 
         if (fileName == RemoteFolderState.FILE_NAME) {
-            publishRawFolderState(content, messageId)
+            publishRawFolderStateBytes(bytes, messageId)
         }
 
         if (fileName == IndexSnapshotFile.FILE_NAME) {
@@ -175,6 +183,13 @@ internal class FakeTelegram : TelegramClient by unused() {
     override suspend fun editCaption(chatId: Long, messageId: Long, caption: String) {
         onEditCaption(messageId)
         editedCaptions[messageId] = caption
+        documents = documents.map { doc ->
+            if (doc.chatId == chatId && doc.messageId == messageId) {
+                doc.copy(caption = caption)
+            } else {
+                doc
+            }
+        }
     }
 
     fun cleanUp() {

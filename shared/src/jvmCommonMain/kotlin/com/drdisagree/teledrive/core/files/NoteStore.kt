@@ -26,16 +26,16 @@ class NoteStore(
 
     fun holds(path: String): Boolean = File(path).parentFile == directory()
 
-    fun fileName(title: String): String {
+    fun fileName(title: String, extension: String = NoteExtensions.DEFAULT): String {
+        val ext = NoteExtensions.normalize(extension)
         val safe = FileNameUtils.sanitize(title.trim().ifEmpty { UNTITLED })
-        return if (safe.endsWith(EXTENSION, ignoreCase = true)) safe else "$safe$EXTENSION"
+        return if (safe.endsWith(ext, ignoreCase = true)) safe else "$safe$ext"
     }
 
     private fun directory() = File(storagePaths.filesDir, NOTE_DIR)
 
     private companion object {
         const val NOTE_DIR = "notes"
-        const val EXTENSION = ".md"
         const val UNTITLED = "Note"
     }
 }

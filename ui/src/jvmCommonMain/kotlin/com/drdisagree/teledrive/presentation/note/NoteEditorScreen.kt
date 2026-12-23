@@ -1,14 +1,19 @@
 package com.drdisagree.teledrive.presentation.note
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -25,13 +30,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.drdisagree.teledrive.core.files.NoteExtensions
 import com.drdisagree.teledrive.presentation.common.CollectSnackbarMessages
 import com.drdisagree.teledrive.presentation.components.BottomBarSnackbarHost
+import com.drdisagree.teledrive.presentation.components.HorizontalScrollbar
 import com.drdisagree.teledrive.presentation.components.IconTooltip
 import com.drdisagree.teledrive.presentation.components.LoadingState
 import com.drdisagree.teledrive.presentation.components.glass.GlassScaffold
@@ -43,6 +51,7 @@ import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.common_back
 import com.drdisagree.teledrive.resources.note_body_hint
 import com.drdisagree.teledrive.resources.note_edit
+import com.drdisagree.teledrive.resources.note_file_type
 import com.drdisagree.teledrive.resources.note_link_text
 import com.drdisagree.teledrive.resources.note_link_url
 import com.drdisagree.teledrive.resources.note_new
@@ -149,6 +158,15 @@ fun NoteEditorScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
+            if (state.isNew || state.extension.isNotEmpty()) {
+                ExtensionSelectorRow(
+                    selected = state.extension,
+                    isNew = state.isNew,
+                    enabled = !state.saving,
+                    onSelect = viewModel::setExtension
+                )
+            }
+
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             MarkdownToolbar(
                 enabled = !state.saving,
@@ -174,6 +192,45 @@ fun NoteEditorScreen(
                     .padding(bottom = SAVE_BUTTON_CLEARANCE)
             )
         }
+    }
+}
+
+@Composable
+private fun ExtensionSelectorRow(
+    selected: String,
+    isNew: Boolean,
+    enabled: Boolean,
+    onSelect: (String) -> Unit
+) {
+    val options = if (isNew) NoteExtensions.SUPPORTED else listOf(selected)
+    val scroll = rememberScrollState()
+
+    Column {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(scroll)
+                .padding(horizontal = 16.dp, vertical = 2.dp)
+        ) {
+            Text(
+                text = stringResource(Res.string.note_file_type),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            options.forEach { ext ->
+                FilterChip(
+                    selected = selected.equals(ext, ignoreCase = true),
+                    onClick = { if (isNew) onSelect(ext) },
+                    enabled = enabled && isNew,
+                    label = { Text(ext) }
+                )
+            }
+        }
+
+        HorizontalScrollbar(scroll)
     }
 }
 

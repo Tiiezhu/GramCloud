@@ -165,7 +165,6 @@ class SplitFileMoveRebuildTest {
 
     private suspend fun publishMove() {
         val publisher = FileManifestPublisher(
-            telegramClient = telegram,
             manifestCodec = harness.codec,
             folderPathResolver = harness.folderPaths,
             filePartDao = database.filePartDao(),
@@ -174,11 +173,7 @@ class SplitFileMoveRebuildTest {
 
         publisher.publish(files.byId(SPLIT_ID)!!)
         files.clearPendingPublish(SPLIT_ID)
-
-        val edited = telegram.editedCaptions.getValue(10L)
-        telegram.documents = telegram.documents.map {
-            if (it.messageId == 10L) it.copy(caption = edited) else it
-        }
+        harness.folderState.push()
     }
 
     private suspend fun liveFolderNames() =

@@ -8,6 +8,7 @@ import com.drdisagree.teledrive.core.crypto.KeyBackupCodec
 import com.drdisagree.teledrive.core.files.MimeTypes
 import com.drdisagree.teledrive.core.files.NoteStore
 import com.drdisagree.teledrive.core.media.CaptureTime
+import com.drdisagree.teledrive.core.publish.CaptionCleaner
 import com.drdisagree.teledrive.core.publish.PublishScheduler
 import com.drdisagree.teledrive.core.telegram.RemoteDocument
 import com.drdisagree.teledrive.core.telegram.TelegramClient
@@ -71,6 +72,7 @@ class SyncRepositoryImpl(
     private val noteStore: NoteStore,
     private val transferDao: TransferDao,
     private val captionOverrideDao: CaptionOverrideDao,
+    private val captionCleaner: CaptionCleaner,
     private val database: TeleDriveDatabase
 ) : SyncRepository {
 
@@ -180,6 +182,7 @@ class SyncRepositoryImpl(
         var updated = 0
         var locked = 0
         val repairsBefore = captionRepairsQueued.size
+        var cleanQueued = false
         val seenMessageIds = mutableSetOf<Long>()
         val channelDocuments = mutableListOf<RemoteDocument>()
         val snapshots = mutableListOf<RemoteDocument>()
@@ -205,6 +208,13 @@ class SyncRepositoryImpl(
             }
 
             var reachedKnown = false
+            for (raw in page.documents) {
+                if (raw.messageId in pendingDeletes || isInternalDocument(raw)) continue
+                if (manifestCodec.isLocked(raw.caption, raw.chatId)) continue
+                if (captionCleaner.queue(raw.chatId, raw.messageId, raw.caption)) {
+                    cleanQueued = true
+                }
+            }
             val overrides = overridesFor(chatId, page.documents)
             val documents = page.documents.map { it.withOverride(overrides) }
             val known = existingForPage(documents)
@@ -242,7 +252,9 @@ class SyncRepositoryImpl(
             }
 
             if (reachedKnown) {
-                if (captionRepairsQueued.size > repairsBefore) publishScheduler.kick()
+                if (captionRepairsQueued.size > repairsBefore || cleanQueued) {
+                    publishScheduler.kick()
+                }
                 return finishSync(
                     chatId,
                     seenMessageIds,
@@ -262,7 +274,7 @@ class SyncRepositoryImpl(
             fromMessageId = page.nextFromMessageId
         }
 
-        if (captionRepairsQueued.size > repairsBefore) publishScheduler.kick()
+        if (captionRepairsQueued.size > repairsBefore || cleanQueued) publishScheduler.kick()
 
         val complete = reachedEnd && seenMessageIds.isNotEmpty()
         val result = finishSync(
@@ -404,6 +416,16 @@ class SyncRepositoryImpl(
                     .mapNotNull { telegramClient.getDocument(chatId, it) }
             }
 
+            var cleanQueued = false
+            for (raw in documents) {
+                if (isInternalDocument(raw) || manifestCodec.isLocked(raw.caption, raw.chatId)) {
+                    continue
+                }
+                if (captionCleaner.queue(raw.chatId, raw.messageId, raw.caption)) {
+                    cleanQueued = true
+                }
+            }
+
             val overrides = overridesFor(chatId, documents)
             documents = documents.map { it.withOverride(overrides) }
 
@@ -422,7 +444,11 @@ class SyncRepositoryImpl(
                     files.forEach { reconcile(it, folderCache, known) }
                 }
 
-                if (captionRepairsQueued.size > repairsBefore) publishScheduler.kick()
+                if (captionRepairsQueued.size > repairsBefore || cleanQueued) {
+                    publishScheduler.kick()
+                }
+            } else if (cleanQueued) {
+                publishScheduler.kick()
             }
 
             val gone = deleted - pendingDeletes

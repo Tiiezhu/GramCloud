@@ -31,7 +31,8 @@ class PublishOutboxDrainer(
     private val manifestPublisher: FileManifestPublisher,
     private val folderStateSynchronizer: FolderStateSynchronizer,
     private val tombstoneDao: FolderTombstoneDao,
-    private val database: TeleDriveDatabase
+    private val database: TeleDriveDatabase,
+    private val captionCleaner: CaptionCleaner
 ) {
 
     suspend fun drain(
@@ -79,7 +80,36 @@ class PublishOutboxDrainer(
             }
         }
 
+        var lastClean = CaptionCleaner.CleanResult()
+        repeat(MAX_CLEAN_ROUNDS) {
+            if (isStopped()) return false
+            if (!pushFolderState(isStopped)) return false
+            if (!captionCleaner.hasQueued()) return fileDao.pendingPublishCount() == 0
+
+            lastClean = captionCleaner.cleanBatch(isStopped)
+            if (lastClean.stopped || lastClean.rateLimited || lastClean.transientFailure) {
+                return false
+            }
+
+            val needsMore = lastClean.createdPendingOverrides ||
+                lastClean.hasMore ||
+                folderDao.pendingPublishCount() > 0 ||
+                folderStateSynchronizer.hasPendingOverrides()
+            if (!needsMore) return fileDao.pendingPublishCount() == 0
+        }
+
+        if (!pushFolderState(isStopped)) return false
+
+        return fileDao.pendingPublishCount() == 0 &&
+            folderDao.pendingPublishCount() == 0 &&
+            !folderStateSynchronizer.hasPendingOverrides() &&
+            !lastClean.createdPendingOverrides &&
+            !lastClean.hasMore
+    }
+
+    private suspend fun pushFolderState(isStopped: () -> Boolean): Boolean {
         repeat(MAX_FOLDER_PUSHES) {
+            if (isStopped()) return false
             if (folderDao.pendingPublishCount() == 0 && !folderStateSynchronizer.hasPendingOverrides()) {
                 return true
             }
@@ -182,6 +212,7 @@ class PublishOutboxDrainer(
         const val INLINE_WAIT_LIMIT = 900
         const val WAIT_TICK_SECONDS = 15
         const val MAX_FOLDER_PUSHES = 3
+        const val MAX_CLEAN_ROUNDS = 4
         val PERMANENT_CODES = 400..499
     }
 }

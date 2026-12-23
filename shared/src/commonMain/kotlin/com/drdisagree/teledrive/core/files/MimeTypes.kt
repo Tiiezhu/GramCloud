@@ -30,8 +30,11 @@ object MimeTypes {
         "opus" to "audio/opus",
         "7z" to "application/x-7z-compressed",
         "rar" to "application/vnd.rar",
+        "txt" to "text/plain",
+        "log" to "text/plain",
         "md" to "text/markdown",
         "json" to "application/json",
+        "csv" to "text/csv",
         "yml" to "application/yaml",
         "yaml" to "application/yaml",
         "heic" to "image/heic",
@@ -47,6 +50,9 @@ object MimeTypes {
 
     fun effective(mimeType: String?, fileName: String): String =
         mimeType?.takeIf { it.isNotBlank() && it != GENERIC } ?: fromFileName(fileName)
+
+    fun uploadMimeType(mimeType: String, fileName: String): String =
+        if (isText(mimeType) || isTextName(fileName)) "text/plain" else mimeType
 
     fun isImage(mimeType: String): Boolean = mimeType.startsWith("image/")
 
@@ -69,7 +75,7 @@ object MimeTypes {
                 mimeType == "application/yaml"
 
     private val textExtensions = setOf(
-        "txt", "text", "md", "markdown", "log", "ini", "conf", "cfg", "toml", "env", "properties",
+        "txt", "text", "md", "markdown", "log", "csv", "ini", "conf", "cfg", "toml", "env", "properties",
         "json", "jsonc", "xml", "yaml", "yml", "html", "htm", "css", "scss", "less", "js", "mjs",
         "cjs", "jsx", "tsx", "dart", "py", "java", "kt", "kts", "swift", "c", "h", "cpp", "hpp",
         "cc", "cs", "go", "rs", "rb", "php", "sh", "bash", "zsh", "fish", "bat", "cmd", "ps1",

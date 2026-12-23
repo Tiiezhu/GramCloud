@@ -7,6 +7,7 @@ import androidx.navigation.toRoute
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.note_saved
 import com.drdisagree.teledrive.core.common.AppResult
+import com.drdisagree.teledrive.core.files.NoteExtensions
 import com.drdisagree.teledrive.domain.repository.FileRepository
 import com.drdisagree.teledrive.domain.repository.TransferRepository
 import com.drdisagree.teledrive.presentation.common.UiText
@@ -47,14 +48,24 @@ class NoteEditorViewModel(
     }
 
     private suspend fun load(fileId: String) {
+        val existingExtension = fileRepository.getFile(fileId)
+            ?.name
+            ?.let(NoteExtensions::fromFileName)
+            .orEmpty()
+
         when (val result = fileRepository.readNote(fileId)) {
             is AppResult.Success -> _uiState.update {
-                it.copy(title = route.title.orEmpty(), body = result.value, loading = false)
+                it.copy(
+                    title = route.title.orEmpty(),
+                    body = result.value,
+                    extension = existingExtension,
+                    loading = false
+                )
             }
 
             is AppResult.Failure -> {
                 _messages.tryEmit(result.error.toUiText())
-                _uiState.update { it.copy(loading = false) }
+                _uiState.update { it.copy(extension = existingExtension, loading = false) }
             }
         }
     }
@@ -62,6 +73,10 @@ class NoteEditorViewModel(
     fun setTitle(value: String) = _uiState.update { it.copy(title = value) }
 
     fun setBody(value: String) = _uiState.update { it.copy(body = value) }
+
+    fun setExtension(value: String) = _uiState.update { state ->
+        if (state.isNew) state.copy(extension = NoteExtensions.normalize(value)) else state
+    }
 
     fun save() {
         val state = _uiState.value
@@ -73,7 +88,8 @@ class NoteEditorViewModel(
                 fileId = route.fileId,
                 folderId = route.folderId,
                 title = state.title.trim(),
-                body = state.body.trim()
+                body = state.body.trim(),
+                extension = state.extension
             )
 
             when (result) {

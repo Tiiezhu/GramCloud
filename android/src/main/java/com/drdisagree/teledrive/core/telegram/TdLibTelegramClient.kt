@@ -7,6 +7,7 @@ import android.os.Build
 import android.util.Base64
 import com.drdisagree.teledrive.BuildConfig
 import com.drdisagree.teledrive.core.common.SafeLog
+import com.drdisagree.teledrive.core.common.runCatchingCancellable
 import com.drdisagree.teledrive.domain.model.Country
 import com.drdisagree.teledrive.domain.model.LinkMetadata
 import java.util.concurrent.ConcurrentHashMap
@@ -513,9 +514,10 @@ class TdLibTelegramClient(
             awaitAuthorized()
             knownChatId?.let { candidate ->
                 if (isStorageChat(candidate)) {
-                    runCatching {
+                    runCatchingCancellable {
                         val chat = send<TdApi.Chat>(TdApi.GetChat(candidate))
-                        SafeLog.d(TAG, "Using drive '${chat.title}' #$candidate")
+                        val title = migrateLegacyTitleIfNeeded(candidate, chat.title)
+                        SafeLog.d(TAG, "Using drive '$title' #$candidate")
                     }
 
                     return@withLock candidate
@@ -523,7 +525,13 @@ class TdLibTelegramClient(
             }
 
             repeat(DISCOVERY_ATTEMPTS) { attempt ->
-                findStorageChat()?.let { return@withLock it }
+                findStorageChat()?.let { found ->
+                    runCatchingCancellable {
+                        val chat = send<TdApi.Chat>(TdApi.GetChat(found))
+                        migrateLegacyTitleIfNeeded(found, chat.title)
+                    }
+                    return@withLock found
+                }
                 if (attempt < DISCOVERY_ATTEMPTS - 1) delay(DISCOVERY_RETRY_MS.milliseconds)
             }
 
@@ -687,17 +695,20 @@ class TdLibTelegramClient(
         SafeLog.d(TAG, "Deleted a storage channel")
     }
 
-    private fun driveTitle(label: String): String {
-        val trimmed = label.trim()
-            .removePrefix(STORAGE_CHAT_TITLE)
-            .trim()
-            .take(MAX_LABEL_LENGTH)
+    private fun driveTitle(label: String): String = DriveTitles.formatTitle(label)
 
-        return if (trimmed.isEmpty()) STORAGE_CHAT_TITLE else "$STORAGE_CHAT_TITLE $trimmed"
+    private fun isDriveTitle(title: String): Boolean = DriveTitles.isDriveTitle(title)
+
+    private suspend fun migrateLegacyTitleIfNeeded(chatId: Long, currentTitle: String): String {
+        val target = DriveTitles.migratedTitle(currentTitle) ?: return currentTitle
+        return runCatchingCancellable {
+            send<TdApi.Ok>(TdApi.SetChatTitle(chatId, target))
+            SafeLog.d(TAG, "Migrated drive title '$currentTitle' -> '$target' #$chatId")
+            target
+        }.onFailure { error ->
+            SafeLog.w(TAG, "Could not migrate drive title #$chatId", error)
+        }.getOrDefault(currentTitle)
     }
-
-    private fun isDriveTitle(title: String): Boolean =
-        title == STORAGE_CHAT_TITLE || title.startsWith("$STORAGE_CHAT_TITLE ")
 
     private suspend fun awaitAuthorized() {
         if (_authState.value == TelegramAuthState.Ready) return
@@ -718,8 +729,10 @@ class TdLibTelegramClient(
         val knownIds = known.map { it.chatId }.toSet()
 
         val candidates = LinkedHashSet<Long>()
-        runCatching { send(TdApi.SearchChatsOnServer(STORAGE_CHAT_TITLE, CHAT_SEARCH_LIMIT)) }
-            .getOrNull()?.chatIds?.forEach { candidates.add(it) }
+        for (query in DriveTitles.SEARCH_TITLES) {
+            runCatching { send(TdApi.SearchChatsOnServer(query, CHAT_SEARCH_LIMIT)) }
+                .getOrNull()?.chatIds?.forEach { candidates.add(it) }
+        }
 
         for (chatList in listOf(TdApi.ChatListMain(), TdApi.ChatListArchive())) {
             loadEveryChat(chatList)
@@ -749,9 +762,10 @@ class TdLibTelegramClient(
                     return@runCatching null
                 }
 
+                val title = migrateLegacyTitleIfNeeded(chatId, chat.title)
                 StorageChannel(
                     chatId = chatId,
-                    title = chat.title,
+                    title = title,
                     photoPath = chat.photo?.small?.local?.path?.takeIf { it.isNotEmpty() },
                     documentCount = documentCount(chatId)
                 )
@@ -821,12 +835,14 @@ class TdLibTelegramClient(
     private suspend fun findStorageChat(): Long? {
         val candidates = LinkedHashSet<Long>()
 
-        runCatching { send(TdApi.SearchChatsOnServer(STORAGE_CHAT_TITLE, CHAT_SEARCH_LIMIT)) }
-            .onFailure { SafeLog.d(TAG, "Server chat search failed: ${it.message}") }
-            .getOrNull()?.chatIds?.forEach { candidates.add(it) }
-        runCatching { send(TdApi.SearchChats(STORAGE_CHAT_TITLE, CHAT_SEARCH_LIMIT)) }
-            .onFailure { SafeLog.d(TAG, "Local chat search failed: ${it.message}") }
-            .getOrNull()?.chatIds?.forEach { candidates.add(it) }
+        for (query in DriveTitles.SEARCH_TITLES) {
+            runCatching { send(TdApi.SearchChatsOnServer(query, CHAT_SEARCH_LIMIT)) }
+                .onFailure { SafeLog.d(TAG, "Server chat search failed: ${it.message}") }
+                .getOrNull()?.chatIds?.forEach { candidates.add(it) }
+            runCatching { send(TdApi.SearchChats(query, CHAT_SEARCH_LIMIT)) }
+                .onFailure { SafeLog.d(TAG, "Local chat search failed: ${it.message}") }
+                .getOrNull()?.chatIds?.forEach { candidates.add(it) }
+        }
 
         matchStorageChat(candidates)?.let { return it }
 
@@ -850,7 +866,7 @@ class TdLibTelegramClient(
             runCatching {
                 val chat = send(TdApi.GetChat(chatId))
                 val type = chat.type as? TdApi.ChatTypeSupergroup ?: return@runCatching null
-                if (!type.isChannel || chat.title != STORAGE_CHAT_TITLE) {
+                if (!type.isChannel || !DriveTitles.isPrimaryDriveTitle(chat.title)) {
                     null
                 } else {
                     chatId to type.supergroupId
@@ -904,7 +920,7 @@ class TdLibTelegramClient(
         for (chatId in chatIds) {
             val adopted = runCatching {
                 val chat = send(TdApi.GetChat(chatId))
-                if (chat.title != STORAGE_CHAT_TITLE) return@runCatching null
+                if (!DriveTitles.isPrimaryDriveTitle(chat.title)) return@runCatching null
                 val type = chat.type as? TdApi.ChatTypeSupergroup ?: return@runCatching null
                 if (!type.isChannel) return@runCatching null
                 if (!isOwnPrivateChannel(type.supergroupId)) return@runCatching null
@@ -998,9 +1014,20 @@ class TdLibTelegramClient(
         val pending: TdApi.Message =
             paced { send(TdApi.SendMessage(chatId, null, null, null, null, content)) }
         sentMessageId = pending.id
-        pendingFile.complete((pending.content as? TdApi.MessageDocument)?.document?.document?.id)
-        pendingMessageId.complete(pending.id)
-        trySend(TelegramUploadEvent.Started(pending.id))
+        if (pending.sendingState == null) {
+            val document = pending.toRemoteDocument()
+            finished = true
+            if (document != null) {
+                trySend(TelegramUploadEvent.Completed(document))
+                close()
+            } else {
+                close(TelegramException(500, "Sent message is not a document"))
+            }
+        } else {
+            pendingFile.complete((pending.content as? TdApi.MessageDocument)?.document?.document?.id)
+            pendingMessageId.complete(pending.id)
+            trySend(TelegramUploadEvent.Started(pending.id))
+        }
 
         awaitClose {
             job.cancel()
@@ -1511,8 +1538,7 @@ class TdLibTelegramClient(
         private const val PHOTO_PRIORITY = 16
         private const val PHOTO_UPDATE_WAIT_MS = 15_000L
         private const val PHOTO_UPDATE_POLL_MS = 500L
-        private const val MAX_LABEL_LENGTH = 48
-        private const val STORAGE_CHAT_TITLE = "TeleDrive"
+        private const val STORAGE_CHAT_TITLE = DriveTitles.CURRENT_PREFIX
         private const val CLOSE_WAIT_LIMIT_MS = 5_000L
         private const val PREVIEW_PRIORITY = 1
         const val STORAGE_CHAT_MARKER = "#teledrive-storage"

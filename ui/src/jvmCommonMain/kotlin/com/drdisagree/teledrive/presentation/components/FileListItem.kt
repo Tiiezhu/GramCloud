@@ -49,7 +49,8 @@ fun FileListItem(
     showAvailableOffline: Boolean = true,
     status: (@Composable () -> Unit)? = null,
     checked: Boolean = selected,
-    date: Long = file.modifiedAt
+    date: Long = file.modifiedAt,
+    onFailedBadgeClick: (() -> Unit)? = null
 ) {
     val compact = LocalCompactLayout.current
     val background = if (selected) {
@@ -148,6 +149,6 @@ fun FileListItem(
         }
 
         Spacer(Modifier.width(8.dp))
-        BackupStateBadge(file = file)
+        BackupStateBadge(file = file, onFailedClick = onFailedBadgeClick)
     }
 }

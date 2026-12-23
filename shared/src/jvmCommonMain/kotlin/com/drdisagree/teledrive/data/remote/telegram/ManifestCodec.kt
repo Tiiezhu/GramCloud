@@ -70,6 +70,11 @@ class ManifestCodec(
         )
     }
 
+    fun isManifestCaption(caption: String): Boolean =
+        caption.startsWith(PREFIX_PLAIN) ||
+            caption.startsWith(PREFIX_ENCRYPTED) ||
+            caption.startsWith(PREFIX_DRIVE_KEY)
+
     fun isEncryptedManifest(caption: String): Boolean =
         caption.startsWith(PREFIX_ENCRYPTED) || caption.startsWith(PREFIX_DRIVE_KEY)
 

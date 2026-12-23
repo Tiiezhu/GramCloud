@@ -514,14 +514,21 @@ class DesktopTelegramClient(
                 if (isStorageChat(candidate)) {
                     runCatchingCancellable {
                         val chat = send<TdApi.Chat>(TdApi.GetChat(candidate))
-                        SafeLog.d(TAG, "Using drive '${chat.title}' #$candidate")
+                        val title = migrateLegacyTitleIfNeeded(candidate, chat.title)
+                        SafeLog.d(TAG, "Using drive '$title' #$candidate")
                     }
                     return@withLock candidate
                 }
             }
 
             repeat(DISCOVERY_ATTEMPTS) { attempt ->
-                findStorageChat()?.let { return@withLock it }
+                findStorageChat()?.let { found ->
+                    runCatchingCancellable {
+                        val chat = send<TdApi.Chat>(TdApi.GetChat(found))
+                        migrateLegacyTitleIfNeeded(found, chat.title)
+                    }
+                    return@withLock found
+                }
                 if (attempt < DISCOVERY_ATTEMPTS - 1) delay(DISCOVERY_RETRY_MS.milliseconds)
             }
 
@@ -684,17 +691,20 @@ class DesktopTelegramClient(
         SafeLog.d(TAG, "Deleted a storage channel")
     }
 
-    private fun driveTitle(label: String): String {
-        val trimmed = label.trim()
-            .removePrefix(STORAGE_CHAT_TITLE)
-            .trim()
-            .take(MAX_LABEL_LENGTH)
+    private fun driveTitle(label: String): String = DriveTitles.formatTitle(label)
 
-        return if (trimmed.isEmpty()) STORAGE_CHAT_TITLE else "$STORAGE_CHAT_TITLE $trimmed"
+    private fun isDriveTitle(title: String): Boolean = DriveTitles.isDriveTitle(title)
+
+    private suspend fun migrateLegacyTitleIfNeeded(chatId: Long, currentTitle: String): String {
+        val target = DriveTitles.migratedTitle(currentTitle) ?: return currentTitle
+        return runCatchingCancellable {
+            send<TdApi.Ok>(TdApi.SetChatTitle(chatId, target))
+            SafeLog.d(TAG, "Migrated drive title '$currentTitle' -> '$target' #$chatId")
+            target
+        }.onFailure { error ->
+            SafeLog.w(TAG, "Could not migrate drive title #$chatId", error)
+        }.getOrDefault(currentTitle)
     }
-
-    private fun isDriveTitle(title: String): Boolean =
-        title == STORAGE_CHAT_TITLE || title.startsWith("$STORAGE_CHAT_TITLE ")
 
     private suspend fun awaitAuthorized() {
         if (_authState.value == TelegramAuthState.Ready) return
@@ -714,8 +724,11 @@ class DesktopTelegramClient(
         val knownIds = known.map { it.chatId }.toSet()
 
         val candidates = LinkedHashSet<Long>()
-        runCatchingCancellable { send(TdApi.SearchChatsOnServer(STORAGE_CHAT_TITLE, null, CHAT_SEARCH_LIMIT)) }
-            .getOrNull()?.chatIds?.forEach { candidates.add(it) }
+        for (query in DriveTitles.SEARCH_TITLES) {
+            runCatchingCancellable {
+                send(TdApi.SearchChatsOnServer(query, null, CHAT_SEARCH_LIMIT))
+            }.getOrNull()?.chatIds?.forEach { candidates.add(it) }
+        }
 
         for (chatList in listOf(TdApi.ChatListMain(), TdApi.ChatListArchive())) {
             loadEveryChat(chatList)
@@ -745,9 +758,10 @@ class DesktopTelegramClient(
                     return@runCatchingCancellable null
                 }
 
+                val title = migrateLegacyTitleIfNeeded(chatId, chat.title)
                 StorageChannel(
                     chatId = chatId,
-                    title = chat.title,
+                    title = title,
                     photoPath = chat.photo?.small?.local?.path?.takeIf { it.isNotEmpty() },
                     documentCount = documentCount(chatId)
                 )
@@ -816,12 +830,16 @@ class DesktopTelegramClient(
     private suspend fun findStorageChat(): Long? {
         val candidates = LinkedHashSet<Long>()
 
-        runCatchingCancellable { send(TdApi.SearchChatsOnServer(STORAGE_CHAT_TITLE, null, CHAT_SEARCH_LIMIT)) }
-            .onFailure { SafeLog.d(TAG, "Server chat search failed: ${it.message}") }
-            .getOrNull()?.chatIds?.forEach { candidates.add(it) }
-        runCatchingCancellable { send(TdApi.SearchChats(STORAGE_CHAT_TITLE, null, CHAT_SEARCH_LIMIT)) }
-            .onFailure { SafeLog.d(TAG, "Local chat search failed: ${it.message}") }
-            .getOrNull()?.chatIds?.forEach { candidates.add(it) }
+        for (query in DriveTitles.SEARCH_TITLES) {
+            runCatchingCancellable {
+                send(TdApi.SearchChatsOnServer(query, null, CHAT_SEARCH_LIMIT))
+            }
+                .onFailure { SafeLog.d(TAG, "Server chat search failed: ${it.message}") }
+                .getOrNull()?.chatIds?.forEach { candidates.add(it) }
+            runCatchingCancellable { send(TdApi.SearchChats(query, null, CHAT_SEARCH_LIMIT)) }
+                .onFailure { SafeLog.d(TAG, "Local chat search failed: ${it.message}") }
+                .getOrNull()?.chatIds?.forEach { candidates.add(it) }
+        }
 
         matchStorageChat(candidates)?.let { return it }
 
@@ -845,7 +863,7 @@ class DesktopTelegramClient(
             runCatchingCancellable {
                 val chat = send(TdApi.GetChat(chatId))
                 val type = chat.type as? TdApi.ChatTypeSupergroup ?: return@runCatchingCancellable null
-                if (!type.isChannel || chat.title != STORAGE_CHAT_TITLE) {
+                if (!type.isChannel || !DriveTitles.isPrimaryDriveTitle(chat.title)) {
                     null
                 } else {
                     chatId to type.supergroupId
@@ -899,7 +917,7 @@ class DesktopTelegramClient(
         for (chatId in chatIds) {
             val adopted = runCatchingCancellable {
                 val chat = send(TdApi.GetChat(chatId))
-                if (chat.title != STORAGE_CHAT_TITLE) return@runCatchingCancellable null
+                if (!DriveTitles.isPrimaryDriveTitle(chat.title)) return@runCatchingCancellable null
                 val type = chat.type as? TdApi.ChatTypeSupergroup ?: return@runCatchingCancellable null
                 if (!type.isChannel) return@runCatchingCancellable null
                 if (!isOwnPrivateChannel(type.supergroupId)) return@runCatchingCancellable null
@@ -993,9 +1011,20 @@ class DesktopTelegramClient(
         val pending: TdApi.Message =
             paced { send(TdApi.SendMessage(chatId, null, null, null, null, content)) }
         sentMessageId = pending.id
-        pendingFile.complete((pending.content as? TdApi.MessageDocument)?.document?.document?.id)
-        pendingMessageId.complete(pending.id)
-        trySend(TelegramUploadEvent.Started(pending.id))
+        if (pending.sendingState == null) {
+            val document = pending.toRemoteDocument()
+            finished = true
+            if (document != null) {
+                trySend(TelegramUploadEvent.Completed(document))
+                close()
+            } else {
+                close(TelegramException(500, "Sent message is not a document"))
+            }
+        } else {
+            pendingFile.complete((pending.content as? TdApi.MessageDocument)?.document?.document?.id)
+            pendingMessageId.complete(pending.id)
+            trySend(TelegramUploadEvent.Started(pending.id))
+        }
 
         awaitClose {
             job.cancel()
@@ -1504,8 +1533,7 @@ class DesktopTelegramClient(
         private const val PHOTO_PRIORITY = 16
         private const val PHOTO_UPDATE_WAIT_MS = 15_000L
         private const val PHOTO_UPDATE_POLL_MS = 500L
-        private const val MAX_LABEL_LENGTH = 48
-        private const val STORAGE_CHAT_TITLE = "TeleDrive"
+        private const val STORAGE_CHAT_TITLE = DriveTitles.CURRENT_PREFIX
         private const val WRONG_DATABASE_KEY_CODE = 401
         private const val CLOSE_WAIT_LIMIT_MS = 5_000L
         private const val PREVIEW_PRIORITY = 1

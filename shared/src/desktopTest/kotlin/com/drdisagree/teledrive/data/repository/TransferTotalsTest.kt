@@ -44,6 +44,33 @@ class TransferTotalsTest {
         assertEquals(TransferState.COMPLETED, transfers.byId("b")!!.state)
     }
 
+    @Test
+    fun `latest failed for file returns the newest failed error message`() = runBlocking {
+        transfers.upsert(
+            transfer("old", TransferState.FAILED, size = 10, done = 0).copy(
+                fileId = "f1",
+                errorMessage = "old error",
+                updatedAt = 10
+            )
+        )
+        transfers.upsert(
+            transfer("new", TransferState.FAILED, size = 10, done = 0).copy(
+                fileId = "f1",
+                errorMessage = "newest error",
+                updatedAt = 20
+            )
+        )
+        transfers.upsert(
+            transfer("done", TransferState.COMPLETED, size = 10, done = 10).copy(
+                fileId = "f1",
+                errorMessage = null,
+                updatedAt = 30
+            )
+        )
+
+        assertEquals("newest error", transfers.latestFailedForFile("f1")?.errorMessage)
+    }
+
     private fun transfer(id: String, state: TransferState, size: Long, done: Long) = TransferEntity(
         id = id,
         type = TransferType.UPLOAD,

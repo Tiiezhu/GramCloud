@@ -42,7 +42,10 @@ class PreviewUploaderTest {
         val icon = database.fileDao().byId("f1")?.iconFileId
         assertTrue(icon != null && icon != "old:500")
         assertTrue(500L in telegram.deletedMessages)
-        assertTrue(10L in telegram.editedCaptions)
+        val override = database.captionOverrideDao().byMessage(TEST_CHAT, 10L)
+        assertTrue(override != null && override.pendingPublish)
+        assertEquals(icon, harness.codec.decode(override!!.caption, TEST_CHAT)!!.iconFileId)
+        assertTrue(telegram.editedCaptions.isEmpty())
     }
 
     @Test
@@ -77,7 +80,6 @@ class PreviewUploaderTest {
         thumbnailDao = database.thumbnailDao(),
         thumbnailMemoryCache = unused(),
         manifestPublisher = FileManifestPublisher(
-            telegramClient = telegram,
             manifestCodec = harness.codec,
             folderPathResolver = harness.folderPaths,
             filePartDao = database.filePartDao(),
