@@ -78,7 +78,7 @@ class UpdateChecker(
     private companion object {
         const val TAG = "UpdateChecker"
         const val RELEASES_URL =
-            "https://api.github.com/repos/Tiiezhu/TieDrive/releases/latest"
+            "https://api.github.com/repos/Tiiezhu/GramCloud/releases/latest"
         const val USER_AGENT = "TeleDrive"
         const val TIMEOUT_MS = 15_000
     }

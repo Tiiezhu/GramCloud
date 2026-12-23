@@ -1,6 +1,6 @@
 <resources>
     <!-- App-wide -->
-    <string name="app_name">TieDrive</string>
+    <string name="app_name">Gram Cloud</string>
     <string name="app_backed_up">تم النسخ الاحتياطي</string>
     <string name="app_drive_recreated">حُذف محرك الأقراص في Telegram، لذا أُنشئ محرك جديد فارغ</string>
     <string name="app_no_results">لا توجد نتائج</string>
@@ -252,8 +252,8 @@
 
     <!-- App lock -->
     <string name="lock_no_screen_lock">قفل الشاشة غير متاح على هذا الجهاز. جارٍ فتح القفل.</string>
-    <string name="lock_prompt_title">فتح قفل TeleDrive</string>
-    <string name="lock_screen_title">TeleDrive مقفل</string>
+    <string name="lock_prompt_title">فتح قفل Gram Cloud</string>
+    <string name="lock_screen_title">Gram Cloud مقفل</string>
     <string name="lock_too_many_attempts">محاولات كثيرة جدًا. حاول لاحقًا.</string>
     <string name="lock_unlock">فتح القفل</string>
     <string name="session_broken_action">سجّل الدخول مجددًا</string>
@@ -282,7 +282,7 @@
     <string name="onboarding_api_id">API ID</string>
     <string name="onboarding_api_id_number">يجب أن يكون API ID رقمًا</string>
     <string name="onboarding_choose_api_dev_tools">اختر &quot;API development tools&quot; وأنشئ تطبيقًا. أي اسم يفي بالغرض.</string>
-    <string name="onboarding_copy_api_keys">انسخ api_id و api_hash إلى TeleDrive.</string>
+    <string name="onboarding_copy_api_keys">انسخ api_id و api_hash إلى Gram Cloud.</string>
     <string name="onboarding_get_api_keys">احصل على مفاتيح API</string>
     <string name="onboarding_my_telegram_org">my.telegram.org</string>
     <string name="onboarding_one_time_setup_keys">إعداد لمرة واحدة. تبقى مفاتيحك على هذا الجهاز مشفرة.</string>
@@ -346,7 +346,7 @@
     <string name="onboarding_allow_media">السماح بالوصول إلى الوسائط</string>
     <string name="onboarding_files_access_covers_documents">يشمل الوصول إلى كل الملفات المستندات والتنزيلات ومجلدات بطاقة SD. بدونه لا يمكن نسخ هذه المجلدات احتياطيًا.</string>
     <string name="onboarding_storage_access">الوصول إلى التخزين</string>
-    <string name="onboarding_teledrive_needs_media_files">يحتاج TeleDrive إلى وسائطك وملفاتك لنسخها احتياطيًا، وإلى الإشعارات لعرض تقدم النقل.</string>
+    <string name="onboarding_teledrive_needs_media_files">يحتاج Gram Cloud إلى وسائطك وملفاتك لنسخها احتياطيًا، وإلى الإشعارات لعرض تقدم النقل.</string>
 
     <!-- Onboarding: drive setup -->
     <string name="onboarding_channel_files_in_channel">%1$d ملف في هذه القناة</string>
@@ -731,7 +731,7 @@
 
     <!-- Drives and channels -->
     <string name="channels_channel_container">channel-container</string>
-    <string name="channels_create_one_teledrive_store">أنشئ واحدًا وسيحفظ TeleDrive ملفاتك في تلك القناة الخاصة.</string>
+    <string name="channels_create_one_teledrive_store">أنشئ واحدًا وسيحفظ Gram Cloud ملفاتك في تلك القناة الخاصة.</string>
     <string name="channels_creates_private_channel_account">يُنشئ قناة خاصة على حسابك. يساعدك الاسم على التمييز بين محركات الأقراص.</string>
     <string name="channels_creating_drive">جارٍ إنشاء محرك الأقراص</string>
     <string name="channels_delete_confirm_hint">اكتب %1$s للتأكيد</string>
@@ -927,7 +927,7 @@
     <string name="settings_pure_black">أسود خالص</string>
     <string name="settings_pure_black_summary">استخدام خلفية سوداء في الوضع الداكن.</string>
     <string name="settings_app_icon_note_android">تزيل بعض المشغلات اختصار الشاشة الرئيسية عند تغيير الأيقونة.</string>
-    <string name="settings_app_icon_note_desktop">يغيّر أيقونة النافذة وشريط المهام أثناء تشغيل TeleDrive.</string>
+    <string name="settings_app_icon_note_desktop">يغيّر أيقونة النافذة وشريط المهام أثناء تشغيل Gram Cloud.</string>
     <string name="settings_export_icon">تصدير الأيقونة</string>
     <string name="theme_dark">داكن</string>
     <string name="theme_light">فاتح</string>
@@ -1046,9 +1046,9 @@
     <!-- Permissions -->
     <string name="permission_all_files_rationale">مطلوب لنسخ المستندات والتنزيلات ومجلدات بطاقة SD احتياطيًا</string>
     <string name="permission_all_files_title">الوصول إلى كل الملفات</string>
-    <string name="permission_battery_rationale">يبقي الرفع والمزامنة مستمرين بعد إغلاق TeleDrive</string>
+    <string name="permission_battery_rationale">يبقي الرفع والمزامنة مستمرين بعد إغلاق Gram Cloud</string>
     <string name="permission_battery_title">استخدام البطارية دون قيود</string>
-    <string name="permission_missing_message">لا يمكن لـ TeleDrive قراءة %1$s دون إذن.</string>
+    <string name="permission_missing_message">لا يمكن لـ Gram Cloud قراءة %1$s دون إذن.</string>
     <string name="permission_not_allowed">غير مسموح · %1$s</string>
     <string name="permission_notifications_rationale">يعرض تقدم النقل والنسخ الاحتياطي</string>
     <string name="permission_notifications_title">الإشعارات</string>

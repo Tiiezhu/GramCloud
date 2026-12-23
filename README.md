@@ -1,6 +1,6 @@
-# TieDrive
+# Gram Cloud
 
-TieDrive is Tiiezhu's fork of [TeleDrive](https://github.com/Mahmud0808/TeleDrive) by Mahmudul Hasan (DrDisagree), rebranded with its own application ID (`com.tiiezhu.tiedrive`) so it can be installed alongside the original. All credit for the original application goes to its author. Licensed under the Apache License 2.0; see [LICENSE](LICENSE).
+Gram Cloud is a fork of [TeleDrive](https://github.com/Mahmud0808/TeleDrive) by Mahmudul Hasan (DrDisagree), rebranded with its own application ID (`com.tiiezhu.tiedrive`) so it can be installed alongside the original. All credit for the original application goes to its author. Licensed under the Apache License 2.0; see [LICENSE](LICENSE).
 
 ---
 

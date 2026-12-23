@@ -1,6 +1,6 @@
 <resources>
     <!-- App-wide -->
-    <string name="app_name">TieDrive</string>
+    <string name="app_name">Gram Cloud</string>
     <string name="app_backed_up">बैकअप हो गया</string>
     <string name="app_drive_recreated">आपकी ड्राइव Telegram में डिलीट कर दी गई थी, इसलिए एक नई खाली ड्राइव बनाई गई</string>
     <string name="app_no_results">कोई नतीजा नहीं</string>
@@ -172,8 +172,8 @@
 
     <!-- App lock -->
     <string name="lock_no_screen_lock">इस डिवाइस पर स्क्रीन लॉक उपलब्ध नहीं है। अनलॉक किया जा रहा है।</string>
-    <string name="lock_prompt_title">TeleDrive अनलॉक करें</string>
-    <string name="lock_screen_title">TeleDrive लॉक है</string>
+    <string name="lock_prompt_title">Gram Cloud अनलॉक करें</string>
+    <string name="lock_screen_title">Gram Cloud लॉक है</string>
     <string name="lock_too_many_attempts">बहुत ज़्यादा कोशिशें। बाद में फिर कोशिश करें।</string>
     <string name="lock_unlock">अनलॉक करें</string>
     <string name="session_broken_action">फिर से साइन इन करें</string>
@@ -202,7 +202,7 @@
     <string name="onboarding_api_id">API ID</string>
     <string name="onboarding_api_id_number">API ID एक नंबर होना चाहिए</string>
     <string name="onboarding_choose_api_dev_tools">&quot;API development tools&quot; चुनें और एक ऐप बनाएं। कोई भी नाम चलेगा।</string>
-    <string name="onboarding_copy_api_keys">api_id और api_hash को TeleDrive में कॉपी करें।</string>
+    <string name="onboarding_copy_api_keys">api_id और api_hash को Gram Cloud में कॉपी करें।</string>
     <string name="onboarding_get_api_keys">अपनी API कीज़ पाएं</string>
     <string name="onboarding_my_telegram_org">my.telegram.org</string>
     <string name="onboarding_one_time_setup_keys">एक बार का सेटअप। आपकी कीज़ इसी डिवाइस पर एन्क्रिप्ट होकर रहती हैं।</string>
@@ -266,7 +266,7 @@
     <string name="onboarding_allow_media">मीडिया एक्सेस दें</string>
     <string name="onboarding_files_access_covers_documents">सभी फ़ाइलों के एक्सेस में दस्तावेज़, डाउनलोड और SD कार्ड फ़ोल्डर शामिल हैं। इसके बिना इन फ़ोल्डरों का बैकअप नहीं हो सकता।</string>
     <string name="onboarding_storage_access">स्टोरेज एक्सेस</string>
-    <string name="onboarding_teledrive_needs_media_files">बैकअप के लिए TeleDrive को आपके मीडिया और फ़ाइलों की ज़रूरत है, और ट्रांसफ़र की प्रगति दिखाने के लिए नोटिफ़िकेशन की।</string>
+    <string name="onboarding_teledrive_needs_media_files">बैकअप के लिए Gram Cloud को आपके मीडिया और फ़ाइलों की ज़रूरत है, और ट्रांसफ़र की प्रगति दिखाने के लिए नोटिफ़िकेशन की।</string>
 
     <!-- Onboarding: drive setup -->
     <string name="onboarding_channel_files_in_channel">इस चैनल में %1$d फ़ाइलें</string>
@@ -643,7 +643,7 @@
 
     <!-- Drives and channels -->
     <string name="channels_channel_container">channel-container</string>
-    <string name="channels_create_one_teledrive_store">एक ड्राइव बनाएं और TeleDrive आपकी फ़ाइलें उस प्राइवेट चैनल में रखेगा।</string>
+    <string name="channels_create_one_teledrive_store">एक ड्राइव बनाएं और Gram Cloud आपकी फ़ाइलें उस प्राइवेट चैनल में रखेगा।</string>
     <string name="channels_creates_private_channel_account">आपके अकाउंट पर एक प्राइवेट चैनल बनाता है। नाम से आप अपनी ड्राइव को अलग पहचान सकते हैं।</string>
     <string name="channels_creating_drive">ड्राइव बन रही है</string>
     <string name="channels_delete_confirm_hint">पुष्टि के लिए %1$s लिखें</string>
@@ -839,7 +839,7 @@
     <string name="settings_pure_black">पूरा काला</string>
     <string name="settings_pure_black_summary">डार्क मोड में काला बैकग्राउंड इस्तेमाल करें।</string>
     <string name="settings_app_icon_note_android">आइकन बदलने पर कुछ लॉन्चर होम स्क्रीन शॉर्टकट हटा देते हैं।</string>
-    <string name="settings_app_icon_note_desktop">TeleDrive चलते समय विंडो और टास्कबार का आइकन बदलता है।</string>
+    <string name="settings_app_icon_note_desktop">Gram Cloud चलते समय विंडो और टास्कबार का आइकन बदलता है।</string>
     <string name="settings_export_icon">आइकन एक्सपोर्ट करें</string>
     <string name="theme_dark">डार्क</string>
     <string name="theme_light">लाइट</string>
@@ -958,9 +958,9 @@
     <!-- Permissions -->
     <string name="permission_all_files_rationale">दस्तावेज़, डाउनलोड और SD कार्ड फ़ोल्डरों के बैकअप के लिए ज़रूरी</string>
     <string name="permission_all_files_title">सभी फ़ाइलों का एक्सेस</string>
-    <string name="permission_battery_rationale">TeleDrive बंद करने के बाद भी अपलोड और सिंक चालू रखता है</string>
+    <string name="permission_battery_rationale">Gram Cloud बंद करने के बाद भी अपलोड और सिंक चालू रखता है</string>
     <string name="permission_battery_title">बैटरी इस्तेमाल पर कोई पाबंदी नहीं</string>
-    <string name="permission_missing_message">अनुमति के बिना TeleDrive आपकी %1$s नहीं पढ़ सकता।</string>
+    <string name="permission_missing_message">अनुमति के बिना Gram Cloud आपकी %1$s नहीं पढ़ सकता।</string>
     <string name="permission_not_allowed">अनुमति नहीं \u00b7 %1$s</string>
     <string name="permission_notifications_rationale">ट्रांसफ़र और बैकअप की प्रगति दिखाता है</string>
     <string name="permission_notifications_title">नोटिफ़िकेशन</string>

@@ -1,6 +1,6 @@
 <resources>
     <!-- App-wide -->
-    <string name="app_name">TieDrive</string>
+    <string name="app_name">Gram Cloud</string>
     <string name="app_backed_up">バックアップ済み</string>
     <string name="app_drive_recreated">ドライブが Telegram で削除されたため、新しい空のドライブを作成しました</string>
     <string name="app_no_results">結果なし</string>
@@ -152,8 +152,8 @@
 
     <!-- App lock -->
     <string name="lock_no_screen_lock">このデバイスでは画面ロックを使用できません。ロックを解除します。</string>
-    <string name="lock_prompt_title">TeleDrive のロックを解除</string>
-    <string name="lock_screen_title">TeleDrive はロックされています</string>
+    <string name="lock_prompt_title">Gram Cloud のロックを解除</string>
+    <string name="lock_screen_title">Gram Cloud はロックされています</string>
     <string name="lock_too_many_attempts">試行回数が多すぎます。しばらくしてからもう一度お試しください。</string>
     <string name="lock_unlock">ロック解除</string>
     <string name="session_broken_action">再ログイン</string>
@@ -182,7 +182,7 @@
     <string name="onboarding_api_id">API ID</string>
     <string name="onboarding_api_id_number">API ID は数値で入力してください</string>
     <string name="onboarding_choose_api_dev_tools">「API development tools」を選んでアプリを作成します。名前は何でもかまいません。</string>
-    <string name="onboarding_copy_api_keys">api_id と api_hash を TeleDrive にコピーします。</string>
+    <string name="onboarding_copy_api_keys">api_id と api_hash を Gram Cloud にコピーします。</string>
     <string name="onboarding_get_api_keys">API キーを取得</string>
     <string name="onboarding_my_telegram_org">my.telegram.org</string>
     <string name="onboarding_one_time_setup_keys">設定は 1 回だけです。キーは暗号化されてこのデバイスに保存されます。</string>
@@ -246,7 +246,7 @@
     <string name="onboarding_allow_media">メディアへのアクセスを許可</string>
     <string name="onboarding_files_access_covers_documents">すべてのファイルへのアクセスには、ドキュメント、ダウンロード、SD カードのフォルダが含まれます。許可しないと、これらのフォルダはバックアップできません。</string>
     <string name="onboarding_storage_access">ストレージへのアクセス</string>
-    <string name="onboarding_teledrive_needs_media_files">TeleDrive はバックアップのためにメディアとファイルへのアクセスを、転送の進行状況を表示するために通知を必要とします。</string>
+    <string name="onboarding_teledrive_needs_media_files">Gram Cloud はバックアップのためにメディアとファイルへのアクセスを、転送の進行状況を表示するために通知を必要とします。</string>
 
     <!-- Onboarding: drive setup -->
     <string name="onboarding_channel_files_in_channel">このチャンネルに %1$d 個のファイル</string>
@@ -621,7 +621,7 @@
 
     <!-- Drives and channels -->
     <string name="channels_channel_container">channel-container</string>
-    <string name="channels_create_one_teledrive_store">作成すると、TeleDrive はその非公開チャンネルにファイルを保存します。</string>
+    <string name="channels_create_one_teledrive_store">作成すると、Gram Cloud はその非公開チャンネルにファイルを保存します。</string>
     <string name="channels_creates_private_channel_account">アカウントに非公開チャンネルを作成します。名前はドライブを見分けるのに役立ちます。</string>
     <string name="channels_creating_drive">ドライブを作成中</string>
     <string name="channels_delete_confirm_hint">確認のため %1$s と入力してください</string>
@@ -817,7 +817,7 @@
     <string name="settings_pure_black">ピュアブラック</string>
     <string name="settings_pure_black_summary">ダークモードで黒い背景を使用します。</string>
     <string name="settings_app_icon_note_android">アイコンを変更すると、一部のランチャーではホーム画面のショートカットが削除されます。</string>
-    <string name="settings_app_icon_note_desktop">TeleDrive の実行中、ウィンドウとタスクバーのアイコンを変更します。</string>
+    <string name="settings_app_icon_note_desktop">Gram Cloud の実行中、ウィンドウとタスクバーのアイコンを変更します。</string>
     <string name="settings_export_icon">アイコンをエクスポート</string>
     <string name="theme_dark">ダーク</string>
     <string name="theme_light">ライト</string>
@@ -936,9 +936,9 @@
     <!-- Permissions -->
     <string name="permission_all_files_rationale">ドキュメント、ダウンロード、SD カードのフォルダをバックアップするために必要です</string>
     <string name="permission_all_files_title">すべてのファイルへのアクセス</string>
-    <string name="permission_battery_rationale">TeleDrive を閉じた後もアップロードと同期を続けます</string>
+    <string name="permission_battery_rationale">Gram Cloud を閉じた後もアップロードと同期を続けます</string>
     <string name="permission_battery_title">バッテリー使用量の制限なし</string>
-    <string name="permission_missing_message">権限がないため、TeleDrive は%1$sを読み取れません。</string>
+    <string name="permission_missing_message">権限がないため、Gram Cloud は%1$sを読み取れません。</string>
     <string name="permission_not_allowed">許可されていません \u00b7 %1$s</string>
     <string name="permission_notifications_rationale">転送とバックアップの進行状況を表示します</string>
     <string name="permission_notifications_title">通知</string>

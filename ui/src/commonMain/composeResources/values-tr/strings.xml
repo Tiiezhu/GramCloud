@@ -1,6 +1,6 @@
 <resources>
     <!-- App-wide -->
-    <string name="app_name">TieDrive</string>
+    <string name="app_name">Gram Cloud</string>
     <string name="app_backed_up">Yedeklendi</string>
     <string name="app_drive_recreated">Sürücünüz Telegram'da silinmiş, bu yüzden yeni ve boş bir sürücü oluşturuldu</string>
     <string name="app_no_results">Sonuç yok</string>
@@ -172,8 +172,8 @@
 
     <!-- App lock -->
     <string name="lock_no_screen_lock">Bu cihazda ekran kilidi yok. Kilit açılıyor.</string>
-    <string name="lock_prompt_title">TeleDrive kilidini aç</string>
-    <string name="lock_screen_title">TeleDrive kilitli</string>
+    <string name="lock_prompt_title">Gram Cloud kilidini aç</string>
+    <string name="lock_screen_title">Gram Cloud kilitli</string>
     <string name="lock_too_many_attempts">Çok fazla deneme. Daha sonra tekrar deneyin.</string>
     <string name="lock_unlock">Kilidi aç</string>
     <string name="session_broken_action">Tekrar giriş yap</string>
@@ -202,7 +202,7 @@
     <string name="onboarding_api_id">API ID</string>
     <string name="onboarding_api_id_number">API ID bir sayı olmalı</string>
     <string name="onboarding_choose_api_dev_tools">&quot;API development tools&quot; seçeneğini seçin ve bir uygulama oluşturun. Herhangi bir ad olur.</string>
-    <string name="onboarding_copy_api_keys">api_id ve api_hash değerlerini TeleDrive'a kopyalayın.</string>
+    <string name="onboarding_copy_api_keys">api_id ve api_hash değerlerini Gram Cloud'a kopyalayın.</string>
     <string name="onboarding_get_api_keys">API anahtarlarınızı alın</string>
     <string name="onboarding_my_telegram_org">my.telegram.org</string>
     <string name="onboarding_one_time_setup_keys">Tek seferlik kurulum. Anahtarlarınız şifreli olarak bu cihazda kalır.</string>
@@ -266,7 +266,7 @@
     <string name="onboarding_allow_media">Medya erişimine izin ver</string>
     <string name="onboarding_files_access_covers_documents">Tüm dosyalara erişim belgeleri, indirilenleri ve SD kart klasörlerini kapsar. Bu izin olmadan bu klasörler yedeklenemez.</string>
     <string name="onboarding_storage_access">Depolama erişimi</string>
-    <string name="onboarding_teledrive_needs_media_files">TeleDrive, medyanızı ve dosyalarınızı yedeklemek için onlara, aktarım ilerlemesini göstermek için de bildirimlere erişmeli.</string>
+    <string name="onboarding_teledrive_needs_media_files">Gram Cloud, medyanızı ve dosyalarınızı yedeklemek için onlara, aktarım ilerlemesini göstermek için de bildirimlere erişmeli.</string>
 
     <!-- Onboarding: drive setup -->
     <string name="onboarding_channel_files_in_channel">Bu kanalda %1$d dosya</string>
@@ -643,7 +643,7 @@
 
     <!-- Drives and channels -->
     <string name="channels_channel_container">channel-container</string>
-    <string name="channels_create_one_teledrive_store">Bir tane oluşturun, TeleDrive dosyalarınızı o özel kanalda saklasın.</string>
+    <string name="channels_create_one_teledrive_store">Bir tane oluşturun, Gram Cloud dosyalarınızı o özel kanalda saklasın.</string>
     <string name="channels_creates_private_channel_account">Hesabınızda özel bir kanal oluşturur. Ad, sürücülerinizi ayırt etmenize yardımcı olur.</string>
     <string name="channels_creating_drive">Sürücü oluşturuluyor</string>
     <string name="channels_delete_confirm_hint">Onaylamak için %1$s yazın</string>
@@ -839,7 +839,7 @@
     <string name="settings_pure_black">Saf siyah</string>
     <string name="settings_pure_black_summary">Koyu modda siyah arka plan kullan.</string>
     <string name="settings_app_icon_note_android">Bazı başlatıcılar simge değiştiğinde ana ekran kısayolunu kaldırır.</string>
-    <string name="settings_app_icon_note_desktop">TeleDrive çalışırken pencere ve görev çubuğu simgesini değiştirir.</string>
+    <string name="settings_app_icon_note_desktop">Gram Cloud çalışırken pencere ve görev çubuğu simgesini değiştirir.</string>
     <string name="settings_export_icon">Simgeyi dışa aktar</string>
     <string name="theme_dark">Koyu</string>
     <string name="theme_light">Açık</string>
@@ -958,9 +958,9 @@
     <!-- Permissions -->
     <string name="permission_all_files_rationale">Belgeleri, indirilenleri ve SD kart klasörlerini yedeklemek için gerekli</string>
     <string name="permission_all_files_title">Tüm dosyalara erişim</string>
-    <string name="permission_battery_rationale">TeleDrive'ı kapattıktan sonra da yüklemelerin ve senkronizasyonun sürmesini sağlar</string>
+    <string name="permission_battery_rationale">Gram Cloud'ı kapattıktan sonra da yüklemelerin ve senkronizasyonun sürmesini sağlar</string>
     <string name="permission_battery_title">Sınırsız pil kullanımı</string>
-    <string name="permission_missing_message">TeleDrive izin olmadan şunları okuyamaz: %1$s.</string>
+    <string name="permission_missing_message">Gram Cloud izin olmadan şunları okuyamaz: %1$s.</string>
     <string name="permission_not_allowed">İzin verilmedi \u00b7 %1$s</string>
     <string name="permission_notifications_rationale">Aktarım ve yedekleme ilerlemesini gösterir</string>
     <string name="permission_notifications_title">Bildirimler</string>

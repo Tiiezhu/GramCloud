@@ -1,6 +1,6 @@
 <resources>
     <!-- App-wide -->
-    <string name="app_name">TieDrive</string>
+    <string name="app_name">Gram Cloud</string>
     <string name="app_backed_up">מגובה</string>
     <string name="app_drive_recreated">הכונן שלך נמחק ב־Telegram, אז נוצר כונן ריק חדש</string>
     <string name="app_no_results">אין תוצאות</string>
@@ -172,8 +172,8 @@
 
     <!-- App lock -->
     <string name="lock_no_screen_lock">נעילת המסך אינה זמינה במכשיר הזה. פותח נעילה.</string>
-    <string name="lock_prompt_title">פתיחת TeleDrive</string>
-    <string name="lock_screen_title">TeleDrive נעולה</string>
+    <string name="lock_prompt_title">פתיחת Gram Cloud</string>
+    <string name="lock_screen_title">Gram Cloud נעולה</string>
     <string name="lock_too_many_attempts">יותר מדי ניסיונות. נסה שוב מאוחר יותר.</string>
     <string name="lock_unlock">פתיחת נעילה</string>
     <string name="session_broken_action">התחברות מחדש</string>
@@ -202,7 +202,7 @@
     <string name="onboarding_api_id">API ID</string>
     <string name="onboarding_api_id_number">API ID חייב להיות מספר</string>
     <string name="onboarding_choose_api_dev_tools">בחר &quot;API development tools&quot; וצור אפליקציה. כל שם עובד.</string>
-    <string name="onboarding_copy_api_keys">העתק את ה־api_id וה־api_hash לתוך TeleDrive.</string>
+    <string name="onboarding_copy_api_keys">העתק את ה־api_id וה־api_hash לתוך Gram Cloud.</string>
     <string name="onboarding_get_api_keys">קבל את מפתחות ה-API שלך</string>
     <string name="onboarding_my_telegram_org">my.telegram.org</string>
     <string name="onboarding_one_time_setup_keys">הגדרה חד־פעמית. המפתחות שלך נשארים במכשיר הזה, מוצפנים.</string>
@@ -266,7 +266,7 @@
     <string name="onboarding_allow_media">אישור גישה למדיה</string>
     <string name="onboarding_files_access_covers_documents">גישה לכל הקבצים מכסה מסמכים, הורדות ותיקיות בכרטיס SD. בלי זה אי אפשר לגבות את התיקיות האלה.</string>
     <string name="onboarding_storage_access">גישה לאחסון</string>
-    <string name="onboarding_teledrive_needs_media_files">TeleDrive צריך את המדיה והקבצים שלך כדי לגבות אותם, והתראות כדי להציג את התקדמות ההעברות.</string>
+    <string name="onboarding_teledrive_needs_media_files">Gram Cloud צריך את המדיה והקבצים שלך כדי לגבות אותם, והתראות כדי להציג את התקדמות ההעברות.</string>
 
     <!-- Onboarding: drive setup -->
     <string name="onboarding_channel_files_in_channel">%1$d קבצים בערוץ הזה</string>
@@ -643,7 +643,7 @@
 
     <!-- Drives and channels -->
     <string name="channels_channel_container">channel-container</string>
-    <string name="channels_create_one_teledrive_store">צור אחד ו-TeleDrive ישמור את הקבצים שלך בערוץ הפרטי הזה.</string>
+    <string name="channels_create_one_teledrive_store">צור אחד ו-Gram Cloud ישמור את הקבצים שלך בערוץ הפרטי הזה.</string>
     <string name="channels_creates_private_channel_account">יוצר ערוץ פרטי בחשבון שלך. השם עוזר לך להבדיל בין הכוננים.</string>
     <string name="channels_creating_drive">יוצר כונן</string>
     <string name="channels_delete_confirm_hint">הקלד %1$s כדי לאשר</string>
@@ -839,7 +839,7 @@
     <string name="settings_pure_black">שחור מוחלט</string>
     <string name="settings_pure_black_summary">השתמש ברקע שחור במצב כהה.</string>
     <string name="settings_app_icon_note_android">חלק מהמשגרים מסירים את קיצור הדרך במסך הבית כשהאייקון משתנה.</string>
-    <string name="settings_app_icon_note_desktop">משנה את סמל החלון ושורת המשימות בזמן ש־TeleDrive פועלת.</string>
+    <string name="settings_app_icon_note_desktop">משנה את סמל החלון ושורת המשימות בזמן ש־Gram Cloud פועלת.</string>
     <string name="settings_export_icon">ייצא סמל</string>
     <string name="theme_dark">כהה</string>
     <string name="theme_light">בהיר</string>
@@ -958,9 +958,9 @@
     <!-- Permissions -->
     <string name="permission_all_files_rationale">נדרש כדי לגבות מסמכים, הורדות ותיקיות בכרטיס SD</string>
     <string name="permission_all_files_title">גישה לכל הקבצים</string>
-    <string name="permission_battery_rationale">שומר על המשך ההעלאות והסנכרון אחרי סגירת TeleDrive</string>
+    <string name="permission_battery_rationale">שומר על המשך ההעלאות והסנכרון אחרי סגירת Gram Cloud</string>
     <string name="permission_battery_title">שימוש בסוללה בלי הגבלה</string>
-    <string name="permission_missing_message">TeleDrive לא יכול לקרוא את %1$s שלך בלי הרשאה.</string>
+    <string name="permission_missing_message">Gram Cloud לא יכול לקרוא את %1$s שלך בלי הרשאה.</string>
     <string name="permission_not_allowed">לא מותר \\u00b7 %1$s</string>
     <string name="permission_notifications_rationale">מציג התקדמות העברות וגיבוי</string>
     <string name="permission_notifications_title">התראות</string>

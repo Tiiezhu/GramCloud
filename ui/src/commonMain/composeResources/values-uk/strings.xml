@@ -1,6 +1,6 @@
 <resources>
     <!-- App-wide -->
-    <string name="app_name">TieDrive</string>
+    <string name="app_name">Gram Cloud</string>
     <string name="app_backed_up">Резервну копію створено</string>
     <string name="app_drive_recreated">Ваш диск було видалено в Telegram, тому створено новий порожній</string>
     <string name="app_no_results">Нічого не знайдено</string>
@@ -212,8 +212,8 @@
 
     <!-- App lock -->
     <string name="lock_no_screen_lock">На цьому пристрої немає блокування екрана. Розблоковуємо.</string>
-    <string name="lock_prompt_title">Розблокувати TeleDrive</string>
-    <string name="lock_screen_title">TeleDrive заблоковано</string>
+    <string name="lock_prompt_title">Розблокувати Gram Cloud</string>
+    <string name="lock_screen_title">Gram Cloud заблоковано</string>
     <string name="lock_too_many_attempts">Забагато спроб. Спробуйте пізніше.</string>
     <string name="lock_unlock">Розблокувати</string>
     <string name="session_broken_action">Увійти знову</string>
@@ -242,7 +242,7 @@
     <string name="onboarding_api_id">API ID</string>
     <string name="onboarding_api_id_number">API ID має бути числом</string>
     <string name="onboarding_choose_api_dev_tools">Виберіть &quot;API development tools&quot; і створіть застосунок. Назва може бути будь-якою.</string>
-    <string name="onboarding_copy_api_keys">Скопіюйте api_id та api_hash у TeleDrive.</string>
+    <string name="onboarding_copy_api_keys">Скопіюйте api_id та api_hash у Gram Cloud.</string>
     <string name="onboarding_get_api_keys">Отримайте ключі API</string>
     <string name="onboarding_my_telegram_org">my.telegram.org</string>
     <string name="onboarding_one_time_setup_keys">Налаштування потрібне лише раз. Ключі зберігаються на цьому пристрої в зашифрованому вигляді.</string>
@@ -306,7 +306,7 @@
     <string name="onboarding_allow_media">Дозволити доступ до медіа</string>
     <string name="onboarding_files_access_covers_documents">Доступ до всіх файлів охоплює документи, завантаження та папки на SD-карті. Без нього для цих папок не можна створити резервну копію.</string>
     <string name="onboarding_storage_access">Доступ до сховища</string>
-    <string name="onboarding_teledrive_needs_media_files">TeleDrive потрібен доступ до медіа та файлів, щоб створювати їх резервні копії, і до сповіщень, щоб показувати хід передавання.</string>
+    <string name="onboarding_teledrive_needs_media_files">Gram Cloud потрібен доступ до медіа та файлів, щоб створювати їх резервні копії, і до сповіщень, щоб показувати хід передавання.</string>
 
     <!-- Onboarding: drive setup -->
     <string name="onboarding_channel_files_in_channel">Файлів у цьому каналі: %1$d</string>
@@ -687,7 +687,7 @@
 
     <!-- Drives and channels -->
     <string name="channels_channel_container">channel-container</string>
-    <string name="channels_create_one_teledrive_store">Створіть його, і TeleDrive зберігатиме ваші файли в цьому приватному каналі.</string>
+    <string name="channels_create_one_teledrive_store">Створіть його, і Gram Cloud зберігатиме ваші файли в цьому приватному каналі.</string>
     <string name="channels_creates_private_channel_account">Створює приватний канал у вашому акаунті. Назва допоможе розрізняти диски.</string>
     <string name="channels_creating_drive">Створення диска</string>
     <string name="channels_delete_confirm_hint">Введіть %1$s для підтвердження</string>
@@ -883,7 +883,7 @@
     <string name="settings_pure_black">Чистий чорний</string>
     <string name="settings_pure_black_summary">Чорний фон у темному режимі.</string>
     <string name="settings_app_icon_note_android">Деякі лаунчери прибирають ярлик із головного екрана після зміни значка.</string>
-    <string name="settings_app_icon_note_desktop">Змінює значок вікна й панелі завдань, поки TeleDrive запущено.</string>
+    <string name="settings_app_icon_note_desktop">Змінює значок вікна й панелі завдань, поки Gram Cloud запущено.</string>
     <string name="settings_export_icon">Експортувати значок</string>
     <string name="theme_dark">Темна</string>
     <string name="theme_light">Світла</string>
@@ -1002,9 +1002,9 @@
     <!-- Permissions -->
     <string name="permission_all_files_rationale">Потрібно для копіювання документів, завантажень і папок на SD-карті</string>
     <string name="permission_all_files_title">Доступ до всіх файлів</string>
-    <string name="permission_battery_rationale">Вивантаження й синхронізація тривають після закриття TeleDrive</string>
+    <string name="permission_battery_rationale">Вивантаження й синхронізація тривають після закриття Gram Cloud</string>
     <string name="permission_battery_title">Необмежене використання батареї</string>
-    <string name="permission_missing_message">Без дозволу TeleDrive не може читати ваші %1$s.</string>
+    <string name="permission_missing_message">Без дозволу Gram Cloud не може читати ваші %1$s.</string>
     <string name="permission_not_allowed">Не дозволено \u00b7 %1$s</string>
     <string name="permission_notifications_rationale">Показує хід передавання й резервного копіювання</string>
     <string name="permission_notifications_title">Сповіщення</string>

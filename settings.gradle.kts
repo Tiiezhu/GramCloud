@@ -44,7 +44,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "TieDrive"
+rootProject.name = "GramCloud"
 include(":android")
 include(":shared")
 include(":desktop")
